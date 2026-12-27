@@ -67,10 +67,10 @@ export async function signOut() {
   await (await sb()).auth.signOut({ scope: "local" });
   put({ step: "out", me: null, settings: DEFAULTS });
 }
-/** 자동손에 저장한 주문, 템플릿, 기본값만 지운다. 공용 로그인 계정은 다른 앱도 쓰므로 그대로 둔다. */
+/** 자동손에 저장한 주문, 템플릿, 실행 기록, 기본값만 지운다. 공용 로그인 계정은 다른 앱도 쓰므로 그대로 둔다. */
 export async function eraseMine(): Promise<boolean> {
   const c = await sb(), owner = now.me?.id ?? "";
-  for (const t of ["hand_orders", "hand_templates", "hand_settings"]) { const { error } = await c.from(t).delete().eq("owner", owner); if (error) return false; }
+  for (const t of ["hand_orders", "hand_templates", "hand_runs", "hand_settings"]) { const { error } = await c.from(t).delete().eq("owner", owner); if (error) return false; }
   put({ settings: DEFAULTS });
   return true;
 }

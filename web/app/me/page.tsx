@@ -6,6 +6,7 @@ import { eraseMine, saveSettings, signOut, useAccount } from "@/lib/account";
 import type { Settings } from "@/lib/account";
 import type { Market } from "@/lib/order";
 import { clearOrders } from "@/lib/orders";
+import { clearRuns } from "@/lib/runs";
 import { clearTemplates } from "@/lib/templates";
 
 export default function MePage() {
@@ -20,7 +21,7 @@ export default function MePage() {
     if (!(n >= 1 && n <= 10000)) return setNote({ bad: true, text: "환율은 1부터 10,000 사이로 적어 주세요." });
     void save({ usd_rate: Math.round(n * 100) / 100 });
   };
-  const erase = async () => { dlg.current?.close(); const ok = await eraseMine(); if (ok) { clearOrders(); clearTemplates(); } setNote(ok ? { bad: false, text: "저장한 내용을 지웠어요" } : { bad: true, text: "지우지 못했어요. 잠시 뒤 다시 해 주세요." }); };
+  const erase = async () => { dlg.current?.close(); const ok = await eraseMine(); if (ok) { clearOrders(); clearTemplates(); clearRuns(); } setNote(ok ? { bad: false, text: "저장한 내용을 지웠어요" } : { bad: true, text: "지우지 못했어요. 잠시 뒤 다시 해 주세요." }); };
   return (
     <>
       <h1>마이</h1>
@@ -35,7 +36,7 @@ export default function MePage() {
           <form onSubmit={(e) => { e.preventDefault(); saveRate(); }}><label className="f">1달러를 몇 원으로 볼까요<input id="rate" inputMode="decimal" enterKeyHint="done" value={rate} disabled={!ok} onChange={(e) => setRate(e.target.value)} onBlur={saveRate} /></label></form>
           <label className="ck"><input type="checkbox" checked={s.due_alert} disabled={!ok} onChange={(e) => void save({ due_alert: e.target.checked })} /><span>마감 48시간 전에 홈에 표시</span></label></section>
       </div>
-      <dialog ref={dlg}><div className="g"><h2>저장한 내용을 지울까요?</h2><p>자동손에 저장한 주문, 내 템플릿, 기본값이 모두 지워지고 되돌릴 수 없습니다. 로그인 계정은 그대로 남습니다.</p><div className="acts"><button className="btn" onClick={() => dlg.current?.close()}>취소</button><button className="btn danger" onClick={() => void erase()}>지우기</button></div></div></dialog>
+      <dialog ref={dlg}><div className="g"><h2>저장한 내용을 지울까요?</h2><p>자동손에 저장한 주문, 내 템플릿, 실행 기록, 기본값이 모두 지워지고 되돌릴 수 없습니다. 로그인 계정은 그대로 남습니다.</p><div className="acts"><button className="btn" onClick={() => dlg.current?.close()}>취소</button><button className="btn danger" onClick={() => void erase()}>지우기</button></div></div></dialog>
     </>
   );
 }

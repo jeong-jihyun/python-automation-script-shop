@@ -54,7 +54,7 @@ def run(d, cmd):
     new = snap(d); names = [k for k, v in sorted(new.items()) if old.get(k) != v]
     return json.dumps({'code': code, 'crash': crash, 'out': o.getvalue(), 'cut': o.n > 300000, 'sec': sec, 'more': max(0, len(names) - 50), 'files': [{'name': k, 'size': new[k][0], **peek(os.path.join(d, k))} for k in names[:50]]})
 `;
-let py, boot; const have = new Set(), say = (text) => postMessage({ say: text });
+let py, boot, going = false; const have = new Set(), say = (text) => postMessage({ say: text });
 const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u.split("/").pop()} (${r.status})`); return new Uint8Array(await r.arrayBuffer()); };
 async function start() {
   say("파이썬을 준비하고 있어요. 처음 한 번만 걸려요");
@@ -79,11 +79,11 @@ async function need(tools) {
 }
 onmessage = async ({ data }) => {
   try {
-    await (boot ??= start()); await need(data.tools); say("실행하고 있어요");
+    await (boot ??= start()); await need(data.tools); say("실행하고 있어요"); going = true;
     const d = "/w/run"; py.globals.get("ready")(d);
     for (const [name, bytes, ms] of data.files) { const p = `${d}/${name}`; py.FS.mkdirTree(p.replace(/\/[^/]+$/, "")); py.FS.writeFile(p, bytes); if (ms) py.FS.utime(p, ms, ms); }
     const r = JSON.parse(py.globals.get("run")(d, data.cmd)); let left = 60e6;
     for (const f of r.files) if (f.image && f.size <= left) { f.bytes = py.FS.readFile(`${d}/${f.name}`); left -= f.size; }
-    postMessage({ done: r }, r.files.filter((f) => f.bytes).map((f) => f.bytes.buffer));
-  } catch (e) { boot = py ? boot : undefined; postMessage({ fail: String(e?.message ?? e).slice(0, 300) }); }
+    going = false; postMessage({ done: r }, r.files.filter((f) => f.bytes).map((f) => f.bytes.buffer));
+  } catch (e) { boot = py ? boot : undefined; postMessage({ fail: String(e?.message ?? e).slice(0, 300), going }); }
 };

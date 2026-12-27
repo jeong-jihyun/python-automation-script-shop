@@ -4,10 +4,11 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAccount } from "@/lib/account";
-import { KINDS, findScripts } from "@/lib/args";
-import type { Script } from "@/lib/args";
+import { KINDS, byRun, findScripts, ranAt } from "@/lib/args";
+import type { Run, Script } from "@/lib/args";
 import { SCRIPTS, scriptOf } from "@/lib/library";
 import { useOrders } from "@/lib/orders";
+import { resetRuns, useRuns } from "@/lib/runs";
 import { addTemplate, dropTemplate, editTemplate, loadTemplates, setLib, useTemplates } from "@/lib/templates";
 import type { Template } from "@/lib/templates";
 import { Ask } from "./Ask";
@@ -15,11 +16,14 @@ import { Runner } from "./Runner";
 import { Icon } from "./icons";
 
 export const Kind = ({ s }: { s: Script }) => s.pc ? <span className="chip-s amber">PC 전용</span> : <span className="chip-s">{s.level}</span>;
+const RAN: Record<Run["result"], [string, string]> = { ok: ["green", "실행함"], check: ["amber", "확인 필요"], error: ["red", "오류 발생"] };
+/** 마지막 실행 결과와 시각. 실행한 적이 없으면 아무것도 보이지 않는다. */
+export const Ran = ({ r }: { r?: Run }) => r ? <span className="ran"><span className={`chip-s ${RAN[r.result][0]}`}>{RAN[r.result][1]}</span><span className="mut">{ranAt(r)}</span></span> : null;
 const kept: Record<string, number> = {}; // 폰에서 목록으로 돌아오면 보던 자리를 다시 보여 준다
 export function TemplateList() {
-  const path = usePathname(), mine = path.startsWith("/templates/mine"), s = useTemplates(), a = useAccount(), box = useRef<HTMLDivElement>(null);
+  const path = usePathname(), mine = path.startsWith("/templates/mine"), s = useTemplates(), { map } = useRuns(), a = useAccount(), box = useRef<HTMLDivElement>(null);
   useEffect(() => { const y = kept[path]; if (y && matchMedia("(max-width:819px)").matches) scrollTo(0, y); delete kept[path]; }, [path]);
-  const keep = () => { kept[mine ? "/templates/mine" : "/templates"] = scrollY; }, found = findScripts(SCRIPTS, s.q, s.kind);
+  const keep = () => { kept[mine ? "/templates/mine" : "/templates"] = scrollY; }, found = byRun(findScripts(SCRIPTS, s.q, s.kind), map);
   return (
     <div className="list g long" ref={box}>
       <h1>템플릿</h1>
@@ -27,7 +31,8 @@ export function TemplateList() {
       {!mine ? <>
         <input type="search" aria-label="스크립트 찾기" placeholder="예: 엑셀, 정산, 파일 이름" value={s.q} onChange={(e) => setLib({ q: e.target.value, shown: 30 })} />
         <div className="filters">{KINDS.map((k) => <button key={k} aria-pressed={k === s.kind} onClick={() => setLib({ kind: k, shown: 30 })}>{k} <span>{findScripts(SCRIPTS, s.q, k).length}</span></button>)}</div>
-        {found.length ? <ul className="cards">{found.slice(0, s.shown).map((x) => <li key={x.n}><Link className="ord" prefetch={false} href={`/templates/${x.n}`} onClick={keep} aria-current={path === `/templates/${x.n}` ? "page" : undefined}><span><b>{x.title}</b><Kind s={x} /></span><span className="mut">{x.n} · {x.desc}</span></Link></li>)}</ul>
+        <RunLog runs={map} />
+        {found.length ? <ul className="cards">{found.slice(0, s.shown).map((x) => <li key={x.n}><Link className="ord" prefetch={false} href={`/templates/${x.n}`} onClick={keep} aria-current={path === `/templates/${x.n}` ? "page" : undefined}><span><b>{x.title}</b><Kind s={x} /></span><span className="mut">{x.n} · {x.desc}</span><Ran r={map[x.n]} /></Link></li>)}</ul>
           : <div className="empty g"><p>맞는 스크립트가 없어요.</p><button className="btn" onClick={() => setLib({ q: "", kind: "전체" })}>전체 보기</button></div>}
         {found.length > s.shown && <button className="btn" onClick={() => setLib({ shown: s.shown + 60 })}>{found.length - s.shown}개 더 보기</button>}
       </> : a.step !== "in" ? <Ask />
@@ -38,13 +43,24 @@ export function TemplateList() {
     </div>
   );
 }
+/** 실행한 수와 오류 수, 기록 지우기 */
+function RunLog({ runs }: { runs: Record<string, Run> }) {
+  const all = Object.values(runs), bad = all.filter((r) => r.result === "error").length, dlg = useRef<HTMLDialogElement>(null), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState("");
+  useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(""), 3000); return () => clearTimeout(t); }, [done]);
+  const clear = async (onlyError: boolean) => { setBusy(true); setErr(""); const ok = await resetRuns(onlyError); setBusy(false); if (!ok) return setErr("지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); dlg.current?.close(); setDone(onlyError ? "오류 기록을 지웠어요" : "실행 기록을 모두 지웠어요"); };
+  return <>
+    {done && <p className="done" role="status">{done}</p>}
+    {all.length > 0 && <div className="row"><span className="mut grow">실행 {all.length}개{bad > 0 && ` (오류 ${bad}개)`} · 최근 실행 순</span><button className="btn text" onClick={() => { setErr(""); dlg.current?.showModal(); }}>기록 지우기</button></div>}
+    <dialog ref={dlg}><div className="g"><h2>실행 기록을 지울까요?</h2><p>실행 표시와 시각이 지워지고 목록이 번호 순서로 돌아갑니다. 스크립트, 내 템플릿, 주문은 그대로 있습니다.</p>{err && <p className="error" role="alert">{err}</p>}<div className="g tight">{bad > 0 && <button className="btn" disabled={busy} onClick={() => void clear(true)}>오류 {bad}개만 지우기</button>}<button className="btn danger" disabled={busy} onClick={() => void clear(false)}>{busy ? "지우는 중" : `${all.length}개 모두 지우기`}</button><button className="btn" onClick={() => dlg.current?.close()}>취소</button></div></div></dialog>
+  </>;
+}
 export function ScriptDetail({ n }: { n: string }) {
-  const s = scriptOf(n), a = useAccount(), [save, setSave] = useState<string | null>(null);
+  const s = scriptOf(n), a = useAccount(), { map } = useRuns(), [save, setSave] = useState<string | null>(null);
   if (!s) return null;
   return (
     <>
       <Link className="btn text back" href="/templates" scroll={false}><Icon name="back" />스크립트 목록</Link>
-      <div className="g tight"><div className="tags">{!s.pc && <span className="chip-s green">여기서 실행 가능</span>}<Kind s={s} /></div><h1>{s.title}</h1><p className="mut">{s.n} · {s.desc}</p></div>
+      <div className="g tight"><div className="tags">{!s.pc && <span className="chip-s green">여기서 실행 가능</span>}<Kind s={s} /></div><h1>{s.title}</h1><p className="mut">{s.n} · {s.desc}</p><Ran r={map[n]} /></div>
       <Runner n={n} foot={(cmd) => a.step === "in" && <button className="btn" onClick={() => setSave(cmd)}>내 템플릿으로 저장</button>} />
       {a.step === "out" && <p className="mut">로그인하면 이 옵션을 내 템플릿으로 저장할 수 있어요. <Link className="inline" href="/login">로그인</Link></p>}
       {save !== null && <NameForm title="내 템플릿으로 저장" name={s.title} script={n} args={save} close={() => setSave(null)} />}

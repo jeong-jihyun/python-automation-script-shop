@@ -1,16 +1,17 @@
 "use client";
 import { useState } from "react";
-import { findScripts } from "@/lib/args";
+import { byRun, findScripts } from "@/lib/args";
 import { SCRIPTS, getBody, scriptOf } from "@/lib/library";
 import type { Order } from "@/lib/order";
 import { NET } from "@/lib/orders";
+import { useRuns } from "@/lib/runs";
 import { useTemplates } from "@/lib/templates";
 import { Runner } from "./Runner";
-import { Kind } from "./Templates";
+import { Kind, Ran } from "./Templates";
 
 /** 주문의 '작업' 단계: 스크립트를 고르고 옵션을 맞춘다 */
 export function Work({ o, edit }: { o: Order; edit: (x: Partial<Order>) => Promise<boolean> }) {
-  const { list, load } = useTemplates(), [q, setQ] = useState(""), [change, setChange] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [msg, setMsg] = useState("");
+  const { list, load } = useTemplates(), { map } = useRuns(), [q, setQ] = useState(""), [change, setChange] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [msg, setMsg] = useState("");
   const s = scriptOf(o.script), t = list.find((x) => x.id === o.template), now = o.step === 1;
   const save = async (x: Partial<Order>) => { setBusy(true); setErr(""); setMsg(""); const ok = await edit(x); setBusy(false); return ok; };
   const pick = async (script: string, args?: string, template: string | null = null) => {
@@ -19,12 +20,12 @@ export function Work({ o, edit }: { o: Order; edit: (x: Partial<Order>) => Promi
     if (await save({ script, args: a, template })) { setChange(false); setQ(""); }
   };
   if (!s || change) {
-    const w = q.trim().toLowerCase(), mine = list.filter((x) => `${x.name} ${x.note} ${scriptOf(x.script)?.title}`.toLowerCase().includes(w)).slice(0, w ? 5 : 8), found = w ? findScripts(SCRIPTS, q, "전체") : [];
+    const w = q.trim().toLowerCase(), mine = list.filter((x) => `${x.name} ${x.note} ${scriptOf(x.script)?.title}`.toLowerCase().includes(w)).slice(0, w ? 5 : 8), found = w ? byRun(findScripts(SCRIPTS, q, "전체"), map) : [];
     return <section className="card g"><h2>어떤 스크립트로 만들까요</h2>{o.request && <p className="mut pre">{o.request.slice(0, 200)}</p>}
       <input type="search" aria-label="쓸 스크립트 찾기" placeholder="예: 엑셀 합치기, PDF" value={q} onChange={(e) => setQ(e.target.value)} />
       {err && <p className="error" role="alert">{err}</p>}
       {mine.length > 0 && <><h3>내 템플릿</h3><ul className="cards">{mine.map((x) => <li key={x.id}><button className="ord" disabled={busy} onClick={() => void pick(x.script, x.args, x.id)}><span><b>{x.name}</b><span className="chip-s violet">v{x.version}</span></span><span className="mut">{scriptOf(x.script)?.title}</span></button></li>)}</ul></>}
-      {w ? <><h3>스크립트 {found.length}개</h3>{found.length ? <ul className="cards">{found.slice(0, 8).map((x) => <li key={x.n}><button className="ord" disabled={busy} onClick={() => void pick(x.n)}><span><b>{x.title}</b><Kind s={x} /></span><span className="mut">{x.n} · {x.desc}</span></button></li>)}</ul> : <p className="mut">맞는 스크립트가 없어요. 다른 말로 찾아 보세요.</p>}{found.length > 8 && <p className="mut">앞의 8개만 보여 줍니다. 낱말을 더 적으면 좁혀집니다.</p>}</>
+      {w ? <><h3>스크립트 {found.length}개</h3>{found.length ? <ul className="cards">{found.slice(0, 8).map((x) => <li key={x.n}><button className="ord" disabled={busy} onClick={() => void pick(x.n)}><span><b>{x.title}</b><Kind s={x} /></span><span className="mut">{x.n} · {x.desc}</span><Ran r={map[x.n]} /></button></li>)}</ul> : <p className="mut">맞는 스크립트가 없어요. 다른 말로 찾아 보세요.</p>}{found.length > 8 && <p className="mut">앞의 8개만 보여 줍니다. 낱말을 더 적으면 좁혀집니다.</p>}</>
         : <p className="mut">{load === "ok" && !list.length ? "아직 내 템플릿이 없어요. " : ""}낱말을 적으면 스크립트 {SCRIPTS.length}개에서 찾습니다.</p>}
       {s && <button className="btn" onClick={() => { setChange(false); setQ(""); }}>바꾸지 않기</button>}</section>;
   }

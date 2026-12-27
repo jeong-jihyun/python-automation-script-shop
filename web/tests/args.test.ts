@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { findScripts, join, split, unique, withMine } from "../lib/args.ts";
+import { byRun, findScripts, join, newest, split, unique, withMine } from "../lib/args.ts";
 const lib = JSON.parse(fs.readFileSync("public/lib/index.json", "utf8"));
 
 test("나누고 다시 합친다", () => {
@@ -21,4 +21,9 @@ test("스크립트 찾기", () => {
   assert.equal(lib.length, 190); assert.equal(findScripts(lib, "", "PC 전용").length, 6); assert.equal(["초급", "중급", "PC 전용"].reduce((a, k) => a + findScripts(lib, "", k as "초급").length, 0), 190);
   for (const q of ["엑셀 합치기", "CSV 병합", "사진 이름 바꾸기", "PDF 나누기", "중복 지우기", "엑셀 합치기".normalize("NFD")]) assert.ok(findScripts(lib, q, "전체").length > 0, q);
   assert.equal(findScripts(lib, "001", "전체")[0].n, "001"); assert.equal(findScripts(lib, "없는낱말", "전체").length, 0);
+});
+test("최근 실행 순", () => {
+  const r = (ran_at: string, result: "ok" | "error" = "ok") => ({ ran_at, result }), a = { "005": r("2026-12-27T03:00:00.000Z"), "003": r("2026-12-27T01:00:00+00:00") }, b = { "003": r("2026-12-27T04:00:00.000Z", "error"), "005": r("2026-12-26T00:00:00Z") };
+  const m = newest(a, b); assert.equal(m["003"].result, "error"); assert.equal(m["005"], a["005"]);
+  assert.deepEqual(byRun(lib, m).slice(0, 4).map((s: { n: string }) => s.n), ["003", "005", "001", "002"]); assert.equal(lib[0].n, "001");
 });

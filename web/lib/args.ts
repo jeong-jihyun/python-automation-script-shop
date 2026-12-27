@@ -11,6 +11,16 @@ export function findScripts(l: Script[], q: string, kind: Kind) {
   const w = q.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean).map(forms);
   return l.filter((s) => (kind === "전체" || (kind === "PC 전용" ? !!s.pc : !s.pc && s.level === kind)) && w.every((f) => f.some((x) => `${s.n} ${s.title} ${s.desc}`.toLowerCase().normalize("NFD").includes(x))));
 }
+/** 마지막 실행. ok 끝남 / check 끝났지만 확인할 것이 있음 / error 오류 */
+export type Run = { result: "ok" | "check" | "error"; ran_at: string };
+export type Runs = Record<string, Run>;
+const ms = (r?: Run) => (r ? Date.parse(r.ran_at) || 0 : 0);
+/** 같은 스크립트는 더 나중에 실행한 쪽을 남긴다 */
+export const newest = (...l: Runs[]) => l.reduce<Runs>((a, m) => { for (const [n, r] of Object.entries(m)) if (!a[n] || ms(r) > ms(a[n])) a[n] = r; return a; }, {});
+/** 실행한 것을 최근 순으로 먼저, 나머지는 원래 순서대로 */
+export const byRun = (l: Script[], runs: Runs) => [...l].sort((a, b) => ms(runs[b.n]) - ms(runs[a.n]));
+export const ranAt = (r: Run) => { const d = new Date(r.ran_at); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} 실행`; };
+
 /** 띄어쓰기로 나누되 따옴표 안은 한 덩어리로 본다. 따옴표가 닫히지 않았으면 null. */
 export function split(cmd: string): string[] | null {
   const out: string[] = []; let cur: string | null = null, q = "";

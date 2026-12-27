@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { MINE, size, split, unique, withMine } from "@/lib/args";
 import { getBody, scriptOf } from "@/lib/library";
 import type { Body } from "@/lib/library";
-import { Stopped, runPython, stopPython } from "@/lib/python";
+import { Broke, Stopped, runPython, stopPython } from "@/lib/python";
 import type { Made, Result } from "@/lib/python";
+import { recordRun } from "@/lib/runs";
 import { Icon } from "./icons";
 
 const MAX = 100 * 1048576, bytesOf = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
@@ -27,9 +28,11 @@ export function Runner({ n, args, foot }: { n: string; args?: string; foot?: (cm
     try {
       const enc = new TextEncoder().encode(body.src), own = await Promise.all(mine.map(async (f, i) => [`${MINE}/${names[i]}`, new Uint8Array(await f.arrayBuffer()), f.lastModified] as [string, Uint8Array<ArrayBuffer>, number]));
       const r = await runPython({ tools: body.tools, cmd: real.cmd, files: [["main.py", enc], ...body.files.map(([k, v]) => [k, bytesOf(v)] as [string, Uint8Array<ArrayBuffer>]), ...own] }, setBusy);
+      void recordRun(n, r.crash || r.code === 2 ? "error" : r.code ? "check" : "ok");
       setRes({ cmd: real.cmd, r }); setTimeout(() => top.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     } catch (e) {
       if (e instanceof Stopped) setErr("실행을 멈췄어요."); else if (e instanceof DOMException) setErr("고른 파일을 읽지 못했어요. 파일을 다시 골라 주세요.");
+      else if (e instanceof Broke) { void recordRun(n, "error"); setErr(`실행하다가 멈췄어요. 파일이 너무 크면 나누어 넣어 주세요. (${e.message})`); }
       else setErr(`실행 도구를 준비하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (${e instanceof Error ? e.message : ""})`);
     }
     setBusy("");
