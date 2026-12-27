@@ -15,7 +15,7 @@ const wait = { state: "open", fee: null, minutes: null, settled_on: null };
 const seed = () => [mk(1, "지점별 매출 CSV 합치기", wait), mk(2, "Fiverr invoice PDF to Excel", { ...wait, market: "fiverr", currency: "USD", amount: 100, script: "012" }), mk(3, "월간 재고표 합치기", { amount: 150000, fee: 30000, minutes: 96, settled_on: day(0, 1) }), mk(4, "계약서 폴더 정리", { script: "003", amount: 90000, fee: 15600, minutes: 60, settled_on: day(0, 2) }), mk(5, "새로 받은 일", { ...wait, step: 0, checks: [], test: null, delivered_at: null, due: day(5), script: null })];
 const csv = (name, text) => ({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 for (const width of [360, 390, 884, 1440]) {
-  const db = { hand_orders: seed(), hand_templates: [], hand_settings: [], hand_runs: [{ script: "150", result: "ok", ran_at: "2026-12-01T00:00:00+00:00" }] }; let down = false, leaked = [];
+  const db = { hand_orders: seed(), hand_products: [], hand_inquiries: [], hand_templates: [], hand_settings: [], hand_runs: [{ script: "150", result: "ok", ran_at: "2026-12-01T00:00:00+00:00" }] }; let down = false, leaked = [];
   const ctx = await b.newContext({ viewport: { width, height: 900 }, }), p = await ctx.newPage(), errs = [], wide = width >= 820; p.on("pageerror", (e) => errs.push(String(e)));
   await ctx.route((u) => !u.href.startsWith(base) && !/^(blob|data):/.test(u.href), async (r) => {
     const q = r.request(), u = new URL(q.url()), json = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }, body: JSON.stringify(d) });

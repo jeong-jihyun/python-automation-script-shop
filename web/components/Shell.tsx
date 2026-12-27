@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 import type { IconName } from "./icons";
 import { useOrdersSync } from "@/lib/orders";
 
-const TABS: [string, IconName, string][] = [["/", "home", "홈"], ["/orders", "orders", "주문"], ["/templates", "templates", "템플릿"], ["/revenue", "revenue", "수익"], ["/me", "me", "마이"]];
+const TABS: [string, IconName, string][] = [["/", "home", "홈"], ["/sell", "sell", "판매"], ["/orders", "orders", "주문"], ["/templates", "templates", "템플릿"], ["/revenue", "revenue", "수익"], ["/me", "me", "마이"]];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), a = useAccount();

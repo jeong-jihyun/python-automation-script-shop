@@ -13,12 +13,12 @@ do $$ begin create role anon; exception when duplicate_object then null; end $$;
 for (const f of fs.readdirSync("supabase").sort()) sql(fs.readFileSync(`supabase/${f}`, "utf8"));
 const lit = (v) => `$j$${JSON.stringify(v)}$j$`, put = (t, rows) => { const k = Object.keys(rows[0]); return `insert into public.${t} (${k}) select ${k} from json_populate_recordset(null::public.${t}, ${lit(rows)});`; };
 // 예시 데이터가 그대로 들어가고, 지울 때 예시만 지운다
-const s = makeSample(new Date().toISOString().slice(0, 10), 1400); as(A, put("hand_templates", s.templates) + put("hand_orders", s.orders));
+const s = makeSample(new Date().toISOString().slice(0, 10), 1400); as(A, put("hand_templates", s.templates) + put("hand_orders", s.orders) + put("hand_products", s.products) + put("hand_inquiries", s.inquiries));
 as(A, "insert into public.hand_orders (title, market, currency, amount, due) values ('실제 주문', 'kmong', 'KRW', 1000, current_date)");
 assert.equal(as(A, "select count(*) from public.hand_orders"), String(s.orders.length + 1));
 // 남의 것: 못 보고, 못 고치고, 못 지우고, 남의 이름으로 못 넣는다
 sql(`insert into public.hand_runs (owner, script, result) values ('${A}', '001', 'ok'); insert into public.hand_settings (owner) values ('${A}')`);
-for (const t of ["hand_orders", "hand_templates", "hand_runs", "hand_settings"]) {
+for (const t of ["hand_orders", "hand_templates", "hand_runs", "hand_settings", "hand_products", "hand_inquiries"]) {
   assert.equal(as(B, `select count(*) from public.${t}`), "0", t); const had = sql(`select count(*) from public.${t}`); as(B, `delete from public.${t}`); assert.equal(sql(`select count(*) from public.${t}`), had, t);
   assert.throws(() => sql(`set role anon; select * from public.${t}`), /permission denied/);
 }
@@ -34,6 +34,13 @@ no(A, set("state = 'done'"), /hand_orders_settled/); no(A, set("fee = 20, minute
 // 템플릿을 지워도 주문의 스크립트와 옵션은 남는다. 예시만 지운다
 as(A, "delete from public.hand_templates where sample"); assert.equal(as(A, "select count(*) from public.hand_orders where sample and template is not null"), "0"); assert.equal(as(A, "select count(*) from public.hand_orders where sample and title like '지점별%' and script = '001'"), "1");
 as(A, "delete from public.hand_orders where sample"); assert.equal(as(A, "select count(*) from public.hand_orders"), "2");
+// 상품과 문의: 견적 없이 보냄·수락으로 못 가고, 남의 이름으로 못 넣고, 상품을 지워도 문의는 남는다
+no(B, `insert into public.hand_products (owner, name, market, packs) values ('${A}', 'x', 'kmong', '[{}]')`, /row-level security/); no(B, `insert into public.hand_inquiries (owner, title, market) values ('${A}', 'x', 'kmong')`, /row-level security/);
+no(A, "insert into public.hand_products (name, market, packs) values ('x', 'kmong', '[]')", /check constraint/); no(A, "insert into public.hand_products (name, market, packs) values ('x', 'kmong', '{}')", /check constraint|non-array/);
+for (const st of ["quoted", "won"]) no(A, `update public.hand_inquiries set state = '${st}' where amount is null`, /hand_inquiries_quoted/); no(A, "update public.hand_inquiries set days = 0", /check constraint/);
+as(A, "delete from public.hand_products"); assert.equal(as(A, "select count(*) || ',' || count(product) from public.hand_inquiries"), "4,0");
+// 문의와 같은 id로 두 번 등록해도 주문은 하나고, 진행한 내용은 그대로다
+const Q = as(A, "select id from public.hand_inquiries limit 1"), take = `insert into public.hand_orders (id, title, market, currency, amount, due, script) values ('${Q}', '수락', 'kmong', 'KRW', 5000, current_date, '001') on conflict (id) do nothing`; as(A, take); as(A, `update public.hand_orders set title = '진행 중' where id = '${Q}'`); as(A, take); assert.equal(as(A, `select title from public.hand_orders where id = '${Q}'`), "진행 중");
 // 한도
 no(A, "insert into public.hand_templates (name, script) select 'x', '001' from generate_series(1, 201)", /HAND_QUOTA/);
 console.log("DB 규칙 통과");

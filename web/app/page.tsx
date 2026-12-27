@@ -7,13 +7,14 @@ import { Icon } from "@/components/icons";
 import type { IconName } from "@/components/icons";
 import { useAccount } from "@/lib/account";
 import { MARKET, active, addDays, byDue, daysLeft, nextAction } from "@/lib/order";
+import { useSells } from "@/lib/sells";
 import type { Filter } from "@/lib/order";
 import { loadOrders, setView, useOrders, useToday } from "@/lib/orders";
 
 const DAY = "일월화수목금토", ICON: IconName[] = ["ask", "code", "play", "box", "revenue"];
 const at = (s: string) => new Date(`${s}T12:00:00`);
 export default function Home() {
-  const a = useAccount(), { list, load } = useOrders(), today = useToday(), t = today ? at(today) : null;
+  const a = useAccount(), { list, load } = useOrders(), asks = useSells().asks.filter((q) => q.state === "new").length, today = useToday(), t = today ? at(today) : null;
   const todo = list.filter(active).sort(byDue), first = todo[0], rest = todo.slice(1), wait = a.step === "wait" || (a.step === "in" && load === "load");
   const soon = a.settings.due_alert && today ? todo.filter((o) => o.step < 4 && daysLeft(o.due, today) <= 2).length : 0;
   const stats: [string, number, Filter][] = [["진행 중", todo.length, "전체"], ["샘플 기다림", todo.filter((o) => !o.checks.includes("smp")).length, "요구 확인"], ["납품 준비", todo.filter((o) => o.step === 3).length, "납품"]];
@@ -23,6 +24,7 @@ export default function Home() {
       <Ask /><SampleNote />
       {a.step === "in" && load === "error" && <section className="ask warn" role="status"><p><b>주문을 불러오지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p><button className="btn" onClick={() => void loadOrders()}>다시 불러오기</button></section>}
       {soon > 0 && <p className="alert">48시간 안에 마감하거나 이미 지난 주문이 <b>{soon}건</b> 있어요.</p>}
+      {asks > 0 && <Link className="todo" href="/sell/asks"><span className="ic"><Icon name="ask" /></span><span><b>답장할 문의 {asks}건</b><small>견적을 만들어 답하기</small></span></Link>}
       <div className="two">
         <div className="g">
           {first ? <section className="next"><div className="row"><Due o={first} today={today} /><span>{MARKET[first.market]}</span></div><div><h2>{first.title}</h2><p>{nextAction(first)}</p></div><Link className="btn" href={`/orders/${first.id}`}>이어서 하기</Link></section>

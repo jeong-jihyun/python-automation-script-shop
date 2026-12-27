@@ -11,7 +11,7 @@ const session = JSON.stringify({ access_token: `${part({ alg: "HS256", typ: "JWT
 const order = { id: "20000000-0000-4000-8000-000000000000", title: "지점별 매출 CSV 합치기", market: "kmong", currency: "KRW", amount: 90000, due: new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10), step: 1, state: "open", checks: ["in", "out", "env", "smp"], request: "지점 12곳의 11월 매출 CSV를 한 파일로 합쳐 주세요.", memo: "", script: null, args: "", template: null, test: null, revisions: 1, delivered_at: null, fee: null, cost: 0, refund: 0, minutes: null, rate: null, settled_on: null, sample: false, created_at: "2026-12-01T00:00:00Z" };
 const csv = (name, text) => ({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
 for (const width of [360, 390, 884, 1440]) {
-  const db = { hand_orders: [{ ...order }], hand_templates: [], hand_settings: [], hand_runs: [{ script: "150", result: "ok", ran_at: "2026-12-01T00:00:00+00:00" }] }; let down = false, leaked = [];
+  const db = { hand_orders: [{ ...order }], hand_products: [], hand_inquiries: [], hand_templates: [], hand_settings: [], hand_runs: [{ script: "150", result: "ok", ran_at: "2026-12-01T00:00:00+00:00" }] }; let down = false, leaked = [];
   const ctx = await b.newContext({ viewport: { width, height: 900 } }), p = await ctx.newPage(), errs = [], wide = width >= 820; p.on("pageerror", (e) => errs.push(String(e)));
   await ctx.route((u) => !u.href.startsWith(base) && !/^(blob|data):/.test(u.href), async (r) => {
     const q = r.request(), u = new URL(q.url()), json = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }, body: JSON.stringify(d) });

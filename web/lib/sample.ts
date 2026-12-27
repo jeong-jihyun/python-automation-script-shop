@@ -2,12 +2,13 @@
 import { addDays } from "./order.ts";
 import type { Check, Order } from "./order.ts";
 import { monthOf } from "./revenue.ts";
+import type { Inquiry, Product } from "./sell.ts";
 import type { Template } from "./templates.ts";
 
 type NewOrder = Omit<Order, "created_at">;
 type NewTemplate = Omit<Template, "created_at">;
 const ALL: Check[] = ["in", "out", "env", "smp"];
-export function makeSample(today: string, usd: number, id: () => string = () => crypto.randomUUID()): { templates: NewTemplate[]; orders: NewOrder[] } {
+export function makeSample(today: string, usd: number, id: () => string = () => crypto.randomUUID()): { templates: NewTemplate[]; orders: NewOrder[]; products: Omit<Product, "created_at">[]; inquiries: Omit<Inquiry, "created_at">[] } {
   const templates: NewTemplate[] = [
     { id: id(), name: "지점 매출 합치기", script: "001", args: "sample -o output/합계.csv", note: "매달 초에 오는 지점별 CSV를 한 파일로", version: 2, sample: true },
     { id: id(), name: "담당자별 매출 보고서", script: "011", args: "sample/sales.csv -o output/report.xlsx --group-col '담당자' --value-col '매출'", note: "", version: 1, sample: true },
@@ -19,7 +20,19 @@ export function makeSample(today: string, usd: number, id: () => string = () => 
   // back달 전의 n일. 이번 달은 오늘을 넘지 않게 한다
   const on = (back: number, n: number) => { const d = `${monthOf(today, back)}-${String(n).padStart(2, "0")}`; return d > today ? today : d; };
   const done = (title: string, day: string, x: Partial<NewOrder>) => mk(title, { step: 4, state: "done", due: day, test: passed(day, 3), delivered_at: at(day), settled_on: day, ...x });
-  return { templates, orders: [
+  const products: Omit<Product, "created_at">[] = [
+    { id: id(), name: "여러 엑셀·CSV 한 파일로 합치기", market: "kmong", script: "001", args: merge.args, sample: true, packs: [
+      { name: "기본", price: 55000, days: 2, revisions: 1, items: "파일 합치기 1종\n윈도우 실행 파일과 사용법" }, { name: "표준", price: 120000, days: 4, revisions: 2, items: "파일 합치기와 정리 2종\n결과 파일 모양 맞춤\n윈도우 실행 파일과 사용법" }, { name: "고급", price: 250000, days: 7, revisions: 3, items: "합치기, 정리, 요약 보고서\n소스 코드 포함\n원격으로 설치 안내" }] },
+    { id: id(), name: "Fiverr: 매출 엑셀 보고서 자동화", market: "fiverr", script: "011", args: report.args, sample: true, packs: [{ name: "기본", price: 60, days: 3, revisions: 1, items: "One report from one CSV" }, { name: "표준", price: 120, days: 5, revisions: 2, items: "Up to 3 reports\nCharts included" }] },
+  ];
+  const ask = (title: string, x: Partial<Inquiry>): Omit<Inquiry, "created_at"> => ({ id: id(), title, market: "kmong", request: "", product: products[0].id, pack: "", amount: null, days: null, revisions: 1, state: "new", sample: true, ...x });
+  const inquiries = [
+    ask("매장 12곳 일일 매출 합치기", { request: "매장 12곳에서 매일 엑셀을 보내 줍니다.\n한 파일로 합치고 매장 이름이 보이게 할 수 있나요? 비용도 알려 주세요." }),
+    ask("PDF 계약서에서 날짜 뽑기", { product: null, request: "PDF 계약서 200개에서 계약일만 엑셀로 정리하고 싶어요." }),
+    ask("Fiverr: monthly sales report", { market: "fiverr", product: products[1].id, pack: "표준", amount: 120, days: 5, revisions: 2, state: "quoted", request: "I need a monthly Excel report from my sales CSV." }),
+    ask("홈페이지 전체 제작", { product: null, state: "lost", request: "쇼핑몰 홈페이지를 만들어 주세요." }),
+  ];
+  return { templates, products, inquiries, orders: [
     mk("거래처 CSV 글자 깨짐 수정", { due: addDays(today, 1), amount: 50000, checks: ["in", "out"], request: "거래처에서 받은 CSV를 엑셀로 열면 한글이 깨져요.\n파일은 30개 정도입니다.", memo: "재주문 고객. 지난번에도 빠른 답장을 좋아했음" }),
     mk("Fiverr: 견적서 PDF 합치기", { ...usdOf, due: addDays(today, 4), amount: 60, checks: [], request: "Please merge my quotation PDFs into one file, sorted by name." }),
     mk("담당자별 매출 요약 엑셀", { due: addDays(today, 3), amount: 120000, step: 1, ...use(report), request: "매출 CSV를 담당자별로 합계 내서 엑셀로 받고 싶어요." }),

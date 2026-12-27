@@ -12,6 +12,7 @@
     "test": "node --test tests/*.test.ts",
     "check:layout": "node scripts/check-layout.mjs",
     "check:flow": "node scripts/check-flow.mjs",
+    "check:sell": "node scripts/check-sell.mjs",
     "check:orders": "node scripts/check-orders.mjs",
     "check:templates": "node scripts/check-templates.mjs",
     "check:delivery": "node scripts/check-delivery.mjs",

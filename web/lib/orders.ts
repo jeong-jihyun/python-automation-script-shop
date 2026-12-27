@@ -85,12 +85,12 @@ export async function dropOrder(id: string): Promise<string> {
 /** 예시를 넣는다. 중간에 끊기면 넣던 것을 지워 반쯤 들어간 상태로 두지 않는다. */
 export async function putSample(today: string, usd: number): Promise<string> {
   try {
-    const c = await sb(), s = makeSample(today, usd), t = await c.from("hand_templates").insert(s.templates), o = t.error ? t : await c.from("hand_orders").insert(s.orders);
-    if (o.error) { await wipeSample(); return why(o.error); }
+    const c = await sb(), s = makeSample(today, usd), t = await c.from("hand_templates").insert(s.templates), o = t.error ? t : await c.from("hand_orders").insert(s.orders), p = o.error ? o : await c.from("hand_products").insert(s.products), q = p.error ? p : await c.from("hand_inquiries").insert(s.inquiries);
+    if (q.error) { await wipeSample(); return why(q.error); }
     await loadOrders(); return "";
   } catch { return NET; }
 }
-const wipeSample = async () => { const c = await sb(), owner = now.owner; for (const t of ["hand_orders", "hand_templates"]) { const { error } = await c.from(t).delete().eq("owner", owner).eq("sample", true); if (error) return error; } return null; };
+const wipeSample = async () => { const c = await sb(), owner = now.owner; for (const t of ["hand_inquiries", "hand_products", "hand_orders", "hand_templates"]) { const { error } = await c.from(t).delete().eq("owner", owner).eq("sample", true); if (error) return error; } return null; };
 export async function dropSample(): Promise<string> {
   try { const e = await wipeSample(); await loadOrders(); return e ? why(e) : ""; } catch { return NET; }
 }
