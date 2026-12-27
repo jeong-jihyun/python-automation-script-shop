@@ -7,6 +7,11 @@ const P = {
   me: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6",
   plus: "M12 5v14M5 12h14",
   back: "M15 5l-7 7 7 7",
+  ask: "M5 5h14v11H10l-5 4z",
+  code: "M9 7l-5 5 5 5M15 7l5 5-5 5",
+  play: "M7 5l12 7-12 7z",
+  box: "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  copy: "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM4 16V6a2 2 0 0 1 2-2h10",
 };
 export type IconName = keyof typeof P;
 export const Icon = ({ name }: { name: IconName }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={P[name]} /></svg>;

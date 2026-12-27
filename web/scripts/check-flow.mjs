@@ -19,7 +19,7 @@ for (const width of [390, 884, 1440]) {
     if (u.pathname.endsWith("/verify")) return q.postDataJSON().token === "123456" ? json({ access_token: token, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r", user }) : json({ code: 403, error_code: "otp_expired", msg: "x" }, 403);
     if (u.pathname.endsWith("/user")) return json(user);
     if (u.pathname.endsWith("/hand_settings")) { if (q.method() === "GET") return json(row ? [row] : []); if (q.method() === "POST") row = [q.postDataJSON()].flat()[0]; if (q.method() === "DELETE") row = null; return r.fulfill({ status: 201, headers: { "access-control-allow-origin": "*" } }); }
-    return json({});
+    return json(u.pathname.startsWith("/rest/") ? [] : {});
   });
   await p.goto(base + "/"); await p.getByText("로그인하면 폰과 PC").waitFor();
   await p.locator(".ask a").click(); await p.waitForURL("**/login");

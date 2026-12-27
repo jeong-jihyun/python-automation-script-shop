@@ -1,13 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { Market } from "./order";
 
 // 공용 Supabase(다른 프로젝트와 로그인을 함께 쓴다). 공개 키는 화면에 드러나도 되는 값이고, 내 것만 보이게 막는 일은 DB 규칙(RLS)이 한다.
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://vvnbwfkmjaxgwjfrrbvk.supabase.co";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY || "sb_publishable_euxWhCbSijGQmKVjqc5imQ_sxpbcxJ_";
 const AUTH = "jadongson.auth";
 
-export type Market = "kmong" | "fiverr";
 export type Settings = { market: Market; usd_rate: number; due_alert: boolean };
 export type Me = { id: string; name: string; email: string; via: string };
 /** step: wait 확인 중 / out 로그인 전 / in 로그인함 / offline 로그인은 했지만 서버와 연결이 안 됨 */
@@ -67,9 +67,10 @@ export async function signOut() {
   await (await sb()).auth.signOut({ scope: "local" });
   put({ step: "out", me: null, settings: DEFAULTS });
 }
-/** 자동손에 저장한 내용만 지운다. 공용 로그인 계정은 다른 앱도 쓰므로 그대로 둔다. */
+/** 자동손에 저장한 주문과 기본값만 지운다. 공용 로그인 계정은 다른 앱도 쓰므로 그대로 둔다. */
 export async function eraseMine(): Promise<boolean> {
-  const { error } = await (await sb()).from("hand_settings").delete().eq("owner", now.me?.id ?? "");
-  if (!error) put({ settings: DEFAULTS });
-  return !error;
+  const c = await sb(), owner = now.me?.id ?? "";
+  for (const t of ["hand_orders", "hand_settings"]) { const { error } = await c.from(t).delete().eq("owner", owner); if (error) return false; }
+  put({ settings: DEFAULTS });
+  return true;
 }

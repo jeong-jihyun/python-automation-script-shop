@@ -1,0 +1,82 @@
+"use client";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { sb, useAccount } from "./account";
+import { ymd } from "./order";
+import type { Draft, Filter, Order } from "./order";
+
+/** load 불러오는 중 / ok / error 연결 안 됨 */
+type Box = { list: Order[]; load: "load" | "ok" | "error"; owner: string; q: string; filter: Filter };
+const FIRST: Box = { list: [], load: "load", owner: "", q: "", filter: "전체" };
+let now = FIRST;
+const listeners = new Set<() => void>();
+const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
+const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,created_at";
+const read = (r: Order): Order => ({ ...r, amount: Number(r.amount) });
+
+let seq = 0;
+export async function loadOrders(owner = now.owner) {
+  const mine = ++seq;
+  if (owner !== now.owner) put({ ...FIRST, owner });
+  const { data, error } = await (await sb()).from("hand_orders").select(COLS).order("due").limit(2000).then((r) => r, () => ({ data: null, error: true }));
+  if (mine !== seq || owner !== now.owner) return; // 그사이 다시 불렀거나 계정이 바뀜
+  put(error || !data ? { load: "error" } : { list: (data as Order[]).map(read), load: "ok" });
+}
+/** 앱 전체에서 한 번. 로그인하면 불러오고, 다른 기기에서 고친 것이 보이게 화면으로 돌아올 때 다시 부른다. */
+export function useOrdersSync() {
+  const a = useAccount(), id = a.step === "in" ? a.me?.id ?? "" : "";
+  useEffect(() => {
+    if (a.step === "out") { seq++; put(FIRST); return; }
+    if (!id) return;
+    void loadOrders(id); let last = Date.now();
+    const again = () => { if (document.visibilityState === "visible" && Date.now() - last > 5000) { last = Date.now(); void loadOrders(id); } };
+    document.addEventListener("visibilitychange", again); addEventListener("focus", again); addEventListener("online", again);
+    return () => { document.removeEventListener("visibilitychange", again); removeEventListener("focus", again); removeEventListener("online", again); };
+  }, [id, a.step]);
+}
+export const setView = (x: Partial<Pick<Box, "q" | "filter">>) => put(x);
+export const useOrders = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => now, () => FIRST);
+/** 보는 사람 기기의 오늘. 처음 그릴 때는 빈 값이고, 화면으로 돌아오면 다시 센다. */
+export function useToday() {
+  const [t, set] = useState("");
+  useEffect(() => { const f = () => set(ymd(new Date())); f(); const i = setInterval(f, 60000); addEventListener("focus", f); return () => { clearInterval(i); removeEventListener("focus", f); }; }, []);
+  return t;
+}
+
+export const NET = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+const why = (e: { code?: string; message?: string }) => /HAND_QUOTA/.test(e.message ?? "") ? "주문은 2,000건까지 저장할 수 있어요. 오래된 주문을 지워 주세요." : e.code === "23514" ? "적은 내용을 다시 확인해 주세요." : e.code === "42501" || /JWT/.test(e.message ?? "") ? "로그인이 끊겼어요. 다시 로그인해 주세요." : NET;
+/** 번호를 미리 정해 보내므로, 끊겨서 다시 눌러도 같은 주문이 두 번 생기지 않는다 */
+export async function addOrder(id: string, d: Draft): Promise<string> {
+  seq++;
+  try {
+    const { data, error } = await (await sb()).from("hand_orders").upsert({ id, ...d }).select(COLS).single();
+    if (error) return why(error);
+    if (now.load !== "ok") { await loadOrders(); return ""; } // 목록을 다 받기 전에 등록했으면 전체를 다시 부른다
+    put({ list: [...now.list.filter((o) => o.id !== id), read(data as Order)] }); return "";
+  } catch { return NET; }
+}
+let line: Promise<unknown> = Promise.resolve(); // 빠르게 눌러도 누른 순서대로 저장한다
+/** 화면을 먼저 바꾸고, 저장에 실패하면 바꾼 칸만 되돌린다. 성공하면 빈 글자. */
+export async function editOrder(id: string, change: Partial<Order>): Promise<string> {
+  const before = now.list.find((o) => o.id === id); if (!before) return "주문을 찾지 못했어요.";
+  seq++;
+  const set = (x: Partial<Order>) => put({ list: now.list.map((o) => (o.id === id ? { ...o, ...x } : o)) });
+  set(change);
+  const undo = Object.fromEntries(Object.keys(change).map((k) => [k, before[k as keyof Order]])) as Partial<Order>;
+  try {
+    const send = line.then(async () => (await sb()).from("hand_orders").update(change).eq("id", id).select("id"));
+    line = send.catch(() => {});
+    const { data, error } = await send;
+    if (error) { set(undo); return why(error); }
+    if (!data.length) { put({ list: now.list.filter((o) => o.id !== id) }); return "다른 기기에서 지운 주문이에요."; }
+    return "";
+  } catch { set(undo); return NET; }
+}
+export async function dropOrder(id: string): Promise<string> {
+  seq++;
+  try {
+    const { error } = await (await sb()).from("hand_orders").delete().eq("id", id);
+    if (error) return why(error);
+    put({ list: now.list.filter((o) => o.id !== id) }); return "";
+  } catch { return NET; }
+}
+export const clearOrders = () => { seq++; put({ list: [] }); };
