@@ -15,6 +15,7 @@
     "check:orders": "node scripts/check-orders.mjs",
     "check:templates": "node scripts/check-templates.mjs",
     "check:delivery": "node scripts/check-delivery.mjs",
+    "check:revenue": "node scripts/check-revenue.mjs",
     "check:kit": "node --disable-warning=ExperimentalWarning scripts/check-kit.mjs",
     "check:python": "node scripts/check-python.mjs"
   },

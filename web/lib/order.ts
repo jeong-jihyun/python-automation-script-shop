@@ -5,7 +5,7 @@ export type State = "open" | "hold" | "rejected" | "done";
 export type Draft = { title: string; market: Market; currency: "KRW" | "USD"; amount: number; due: string; request: string; memo: string; revisions: number };
 /** 샘플 테스트 기록. total 고객 샘플 수 / runs 실행 횟수 / failed 오류로 멈춘 횟수 / kept 우리 샘플을 설정 파일로 쓴 자리. 고객 파일 이름은 담지 않는다. */
 export type Test = { at: string; how: "app" | "pc"; total: number; runs: number; failed: number; kept: string[] };
-export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; script: string | null; args: string; template: string | null; test: Test | null; delivered_at: string | null; created_at: string };
+export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; script: string | null; args: string; template: string | null; test: Test | null; delivered_at: string | null; fee: number | null; cost: number; refund: number; minutes: number | null; rate: number | null; settled_on: string | null; created_at: string };
 
 export const MARKET: Record<Market, string> = { kmong: "크몽", fiverr: "Fiverr" };
 export const STEPS = ["요구 확인", "작업", "테스트", "납품", "정산"];
@@ -32,7 +32,7 @@ export const status = (o: Order) => o.state === "hold" ? "보류" : o.state === 
 export type Tone = "red" | "amber" | "plain";
 /** 끝났거나 멈춘 주문은 마감을 재촉하지 않는다 */
 export function dueText(o: Order, today: string): { text: string; tone: Tone } | null {
-  if (!active(o)) return null;
+  if (!active(o) || o.step === 4) return null; // 납품을 마쳤으면 마감은 지난 일이다
   const n = daysLeft(o.due, today);
   return n < 0 ? { text: `${-n}일 지남`, tone: "red" } : n === 0 ? { text: "오늘 마감", tone: "red" } : n === 1 ? { text: "내일 마감", tone: "amber" } : { text: `${n}일 남음`, tone: n === 2 ? "amber" : "plain" };
 }
@@ -40,8 +40,8 @@ export function nextAction(o: Order): string {
   if (o.step === 0) { const m = missing(o); return m.length ? `${m.map((c) => c.name).join(", ")} 확인하기` : "작업 시작하기"; }
   return ["", o.script ? "스크립트 설정하기" : "스크립트 고르기", o.test?.failed ? "테스트 오류 고치기" : "샘플로 테스트하기", "납품 묶음 만들기", "정산 금액 적기"][o.step];
 }
-/** 마감이 빠른 순, 같으면 먼저 등록한 순 */
-export const byDue = (a: Order, b: Order) => a.due.localeCompare(b.due) || a.created_at.localeCompare(b.created_at);
+/** 마감이 빠른 순, 같으면 먼저 등록한 순. 납품하고 정산만 남은 것은 뒤로 */
+export const byDue = (a: Order, b: Order) => Number(a.step === 4) - Number(b.step === 4) || a.due.localeCompare(b.due) || a.created_at.localeCompare(b.created_at);
 /** 진행 중인 것 먼저(마감 순), 그다음 멈추거나 끝난 것(최근 순) */
 export const sorted = (l: Order[]) => [...l.filter(active).sort(byDue), ...l.filter((o) => !active(o)).sort((a, b) => b.due.localeCompare(a.due))];
 export const inFilter = (o: Order, f: Filter) => f === "전체" || status(o) === f;
@@ -61,6 +61,7 @@ export function readForm(f: Form, today: string, before?: Order): { draft: Draft
   if (!title) errors.title = "주문 이름을 적어 주세요"; else if (title.length > 80) errors.title = "80자까지 적을 수 있어요";
   if (!(amount > 0)) errors.amount = "금액을 숫자로 적어 주세요"; else if (amount > 1e9) errors.amount = "금액을 다시 확인해 주세요";
   else if (!usd && !Number.isInteger(amount)) errors.amount = "원 단위로 적어 주세요";
+  if (!errors.amount && before && amount < (before.fee ?? 0) + before.cost + before.refund) errors.amount = "정산에 적은 수수료와 비용보다 커야 해요";
   if (!isDate(f.due)) errors.due = "마감 날짜를 골라 주세요";
   else if (f.due !== before?.due && daysLeft(f.due, today) < 0) errors.due = "오늘이나 그 뒤 날짜를 골라 주세요";
   else if (daysLeft(f.due, today) > 366) errors.due = "1년 안의 날짜를 골라 주세요";

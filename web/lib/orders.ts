@@ -10,8 +10,8 @@ const FIRST: Box = { list: [], load: "load", owner: "", q: "", filter: "전체" 
 let now = FIRST;
 const listeners = new Set<() => void>();
 const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
-const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,test,revisions,delivered_at,created_at";
-const read = (r: Order): Order => ({ ...r, amount: Number(r.amount) });
+const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,test,revisions,delivered_at,fee,cost,refund,minutes,rate,settled_on,created_at";
+const read = (r: Order): Order => ({ ...r, amount: Number(r.amount), cost: Number(r.cost), refund: Number(r.refund), fee: r.fee === null ? null : Number(r.fee), rate: r.rate === null ? null : Number(r.rate) });
 
 let seq = 0;
 export async function loadOrders(owner = now.owner) {

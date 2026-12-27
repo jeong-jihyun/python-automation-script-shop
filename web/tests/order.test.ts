@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { addDays, askText, daysLeft, dueText, isDate, money, nextAction, readForm, search, sorted, status } from "../lib/order.ts";
 import type { Form, Order } from "../lib/order.ts";
 const T = "2026-12-27";
-const mk = (x: Partial<Order> = {}): Order => ({ id: "1", title: "매출 엑셀 합치기", market: "kmong", currency: "KRW", amount: 90000, due: T, request: "", memo: "", step: 0, state: "open", checks: [], script: null, args: "", template: null, test: null, revisions: 1, delivered_at: null, created_at: "2026-12-01", ...x });
+const mk = (x: Partial<Order> = {}): Order => ({ id: "1", title: "매출 엑셀 합치기", market: "kmong", currency: "KRW", amount: 90000, due: T, request: "", memo: "", step: 0, state: "open", checks: [], script: null, args: "", template: null, test: null, revisions: 1, delivered_at: null, fee: null, cost: 0, refund: 0, minutes: null, rate: null, settled_on: null, created_at: "2026-12-01", ...x });
 const f: Form = { revisions: "2", title: "합치기", market: "kmong", amount: "90,000", due: "2026-12-30", request: "", memo: "" };
 test("날짜: 달과 해를 넘겨도 맞다", () => { assert.equal(daysLeft("2027-01-02", T), 6); assert.equal(addDays(T, 5), "2027-01-01"); assert.equal(isDate("2026-02-30"), false); assert.equal(isDate("2028-02-29"), true); });
 test("마감 글자", () => { assert.deepEqual([-3, 0, 1, 2, 3].map((n) => dueText(mk({ due: addDays(T, n) }), T)!.text), ["3일 지남", "오늘 마감", "내일 마감", "2일 남음", "3일 남음"]); assert.equal(dueText(mk({ state: "hold" }), T), null); });

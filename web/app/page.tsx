@@ -14,7 +14,7 @@ const at = (s: string) => new Date(`${s}T12:00:00`);
 export default function Home() {
   const a = useAccount(), { list, load } = useOrders(), today = useToday(), t = today ? at(today) : null;
   const todo = list.filter(active).sort(byDue), first = todo[0], rest = todo.slice(1), wait = a.step === "wait" || (a.step === "in" && load === "load");
-  const soon = a.settings.due_alert && today ? todo.filter((o) => daysLeft(o.due, today) <= 2).length : 0;
+  const soon = a.settings.due_alert && today ? todo.filter((o) => o.step < 4 && daysLeft(o.due, today) <= 2).length : 0;
   const stats: [string, number, Filter][] = [["진행 중", todo.length, "전체"], ["샘플 기다림", todo.filter((o) => !o.checks.includes("smp")).length, "요구 확인"], ["납품 준비", todo.filter((o) => o.step === 3).length, "납품"]];
   return (
     <>
@@ -30,7 +30,7 @@ export default function Home() {
         </div>
         <section className="g"><h2>그다음 할 일</h2>{rest.length ? <ul className="cards">{rest.slice(0, 5).map((o) => <li key={o.id}><Link className="todo" href={`/orders/${o.id}`}><span className="ic"><Icon name={ICON[o.step]} /></span><span><b>{nextAction(o)}</b><small>{o.title}</small></span><Due o={o} today={today} /></Link></li>)}</ul> : <p className="mut">남은 일이 없어요.</p>}{rest.length > 5 && <Link className="inline" href="/orders" onClick={() => setView({ q: "", filter: "전체" })}>{rest.length - 5}건 더 보기</Link>}</section>
       </div>
-      <section className="week g"><h2>앞으로 7일 마감</h2><ol>{Array.from({ length: 7 }, (_, i) => { const d = today && addDays(today, i), x = d ? at(d) : null; return <li key={i} className={i ? "" : "now"}><b>{x ? (i ? `${x.getDate()}일 ${DAY[x.getDay()]}` : "오늘") : "\u00a0"}</b>{todo.filter((o) => o.due === d).map((o) => <Link key={o.id} href={`/orders/${o.id}`}>{o.title}</Link>)}</li>; })}</ol></section>
+      <section className="week g"><h2>앞으로 7일 마감</h2><ol>{Array.from({ length: 7 }, (_, i) => { const d = today && addDays(today, i), x = d ? at(d) : null; return <li key={i} className={i ? "" : "now"}><b>{x ? (i ? `${x.getDate()}일 ${DAY[x.getDay()]}` : "오늘") : "\u00a0"}</b>{todo.filter((o) => o.step < 4 && o.due === d).map((o) => <Link key={o.id} href={`/orders/${o.id}`}>{o.title}</Link>)}</li>; })}</ol></section>
     </>
   );
 }

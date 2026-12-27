@@ -9,6 +9,7 @@ import type { Run, Script } from "@/lib/args";
 import { SCRIPTS, scriptOf } from "@/lib/library";
 import { useOrders } from "@/lib/orders";
 import { resetRuns, useRuns } from "@/lib/runs";
+import { timeText } from "@/lib/revenue";
 import { addTemplate, dropTemplate, editTemplate, loadTemplates, setLib, useTemplates } from "@/lib/templates";
 import type { Template } from "@/lib/templates";
 import { Ask } from "./Ask";
@@ -75,14 +76,14 @@ export function TemplateDetail({ id }: { id: string }) {
   return <>{back}<p className="empty" role="status">{load === "load" ? "템플릿을 불러오고 있어요." : load === "error" ? "템플릿을 불러오지 못했어요. 목록에서 다시 불러와 주세요." : "없는 템플릿이에요. 다른 기기에서 지웠을 수 있어요."}</p></>;
 }
 function Mine({ t }: { t: Template }) {
-  const s = scriptOf(t.script), used = useOrders().list.filter((o) => o.template === t.id), router = useRouter(), del = useRef<HTMLDialogElement>(null), [form, setForm] = useState<"" | "edit" | "copy">(""), [err, setErr] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const s = scriptOf(t.script), used = useOrders().list.filter((o) => o.template === t.id), spent = used.filter((o) => o.state === "done"), router = useRouter(), del = useRef<HTMLDialogElement>(null), [form, setForm] = useState<"" | "edit" | "copy">(""), [err, setErr] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   useEffect(() => { document.title = `${t.name} | 자동손`; }, [t.name]);
   const save = async (args: string) => { setBusy(true); setMsg(""); const e = await editTemplate(t.id, { args, version: t.version + 1 }); setBusy(false); setErr(e); if (!e) setMsg(`v${t.version + 1}로 저장했어요. 이미 등록한 주문의 옵션은 그대로 둡니다.`); };
   const remove = async () => { setBusy(true); const e = await dropTemplate(t.id); setBusy(false); del.current?.close(); if (e) setErr(e); else router.replace("/templates/mine"); };
   return (
     <>
       <Link className="btn text back" href="/templates/mine" scroll={false}><Icon name="back" />내 템플릿</Link>
-      <div className="g tight"><div className="tags"><span className="chip-s violet">v{t.version}</span>{s && <Kind s={s} />}<span className="chip-s">쓴 주문 {used.length}건</span></div><h1>{t.name}</h1><p className="mut">{s ? `${s.n} · ${s.title}` : t.script}</p>{t.note && <p className="pre">{t.note}</p>}</div>
+      <div className="g tight"><div className="tags"><span className="chip-s violet">v{t.version}</span>{s && <Kind s={s} />}<span className="chip-s">쓴 주문 {used.length}건</span>{spent.length > 0 && <span className="chip-s">평균 {timeText(Math.round(spent.reduce((x, o) => x + (o.minutes ?? 0), 0) / spent.length))}</span>}</div><h1>{t.name}</h1><p className="mut">{s ? `${s.n} · ${s.title}` : t.script}</p>{t.note && <p className="pre">{t.note}</p>}</div>
       {err && <p className="error" role="alert">{err}</p>}{msg && <p className="done" role="status">{msg}</p>}
       <Runner n={t.script} args={t.args} foot={(cmd) => cmd !== t.args && <button className="btn" disabled={busy} onClick={() => void save(cmd)}>{busy ? "저장하는 중" : "바뀐 옵션 저장"}</button>} />
       <div className="acts end"><button className="btn" onClick={() => setForm("edit")}>이름과 메모 고치기</button><button className="btn" onClick={() => setForm("copy")}>복제</button><button className="btn text red" onClick={() => del.current?.showModal()}>지우기</button></div>

@@ -38,7 +38,7 @@ export function OrderForm({ order }: { order?: Order }) {
       <h1>{order ? "주문 고치기" : "새 주문"}</h1>
       {err && <p className="error" role="alert">{err}</p>}
       <label className="f">주문 이름<input value={f.title} maxLength={100} placeholder="예: 월별 매출 엑셀 합치기" {...bad("title")} onChange={(e) => set({ title: e.target.value })} />{note("title")}</label>
-      <fieldset><legend>마켓</legend><div className="seg">{(Object.keys(MARKET) as Market[]).map((m) => <label key={m}><input type="radio" name="market" checked={f.market === m} onChange={() => set({ market: m })} /><span>{MARKET[m]}</span></label>)}</div></fieldset>
+      <fieldset><legend>마켓</legend><div className="seg">{(Object.keys(MARKET) as Market[]).map((m) => <label key={m}><input type="radio" name="market" checked={f.market === m} disabled={!!order && order.fee !== null} onChange={() => set({ market: m })} /><span>{MARKET[m]}</span></label>)}</div>{order && order.fee !== null && <p className="mut">정산을 적은 주문은 마켓을 바꿀 수 없어요.</p>}</fieldset>
       <div className="pair"><label className="f">금액 ({f.market === "fiverr" ? "달러" : "원"})<input inputMode="decimal" value={f.amount} placeholder={f.market === "fiverr" ? "60" : "90,000"} {...bad("amount")} onChange={(e) => set({ amount: e.target.value })} />{note("amount")}</label>
         <label className="f">마감 날짜<input type="date" value={f.due} {...bad("due")} onChange={(e) => set({ due: e.target.value })} />{note("due")}</label></div>
       <label className="f">고객 요청<textarea rows={5} value={f.request} placeholder="마켓 메시지 내용을 붙여 넣으세요. 연락처 같은 개인정보는 빼 주세요." {...bad("request")} onChange={(e) => set({ request: e.target.value })} />{note("request")}</label>
