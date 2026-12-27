@@ -57,7 +57,7 @@ ul.cards{list-style:none;padding:0;display:grid;gap:10px}.tight{gap:6px}.pre{whi
 .side>.logo{display:flex;justify-content:center}.side>.logo span{display:none}
 nav{position:static;background:none;border:0;padding:0;grid-template-columns:1fr;gap:4px}nav a{color:#fff}nav a[aria-current]{background:#fff}.side :focus-visible{outline-color:#fff}
 .side-who{display:block;margin-top:auto}.side-add{display:block}.side .side-add .who{background:#fff;color:var(--deep);display:flex;justify-content:center}.side-add span{display:none}.side-add svg{margin:0}
-.pane{display:grid;grid-template-columns:minmax(260px,5fr) minmax(0,8fr);gap:22px;align-items:start}.pane[data-open=true]>.list,.pane[data-open=false]>.detail{display:grid}.back{display:none}.ord[aria-current]{border-color:var(--pri);background:var(--soft)}.side .who{width:100%;max-width:none;padding:0 8px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;display:block;line-height:44px;text-align:center}
+.pane{display:grid;grid-template-columns:minmax(260px,5fr) minmax(0,8fr);gap:22px;align-items:start}.pane[data-open=true]>.list,.pane[data-open=false]>.detail{display:grid}.back,.phone{display:none}.ord[aria-current]{border-color:var(--pri);background:var(--soft)}.side .who{width:100%;max-width:none;padding:0 8px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;display:block;line-height:44px;text-align:center}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}.week{display:grid}}
 /* PC(왼쪽 넓은 메뉴) */
 @media(min-width:1180px){.app{grid-template-columns:232px minmax(0,1fr)}.side{padding:24px 16px}.side>.logo{justify-content:flex-start;padding-left:6px}.side>.logo span,.side-add span{display:inline}.side-add svg{margin-right:6px}.pane{grid-template-columns:360px minmax(0,1fr)}

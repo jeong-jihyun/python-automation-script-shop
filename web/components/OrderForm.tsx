@@ -32,7 +32,7 @@ export function OrderForm({ order }: { order?: Order }) {
     router.replace(`/orders/${to}`);
   };
   const bad = (k: keyof Form) => ({ "aria-invalid": errs[k] ? true : undefined, "aria-describedby": errs[k] ? `e-${k}` : undefined }), note = (k: keyof Form) => errs[k] && <span className="err" id={`e-${k}`}>{errs[k]}</span>;
-  if (a.step !== "in") return <><h1>새 주문</h1><Ask /></>;
+  if (a.step !== "in") return <div className="g phone"><h1>새 주문</h1><Ask /></div>;
   return (
     <form className="g form" ref={box} onSubmit={(e) => void submit(e)} noValidate>
       <h1>{order ? "주문 고치기" : "새 주문"}</h1>
