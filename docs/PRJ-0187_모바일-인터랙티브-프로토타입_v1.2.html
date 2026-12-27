@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFCFB"><title>AUTO HAND · 모바일 인터랙티브 프로토타입 v1.2</title>
+<style>
+:root{--primary:#F08A76;--deep:#A94F43;--soft:#FFF0EC;--peach:#FFC6B8;--bg:#FFFCFB;--surface:#fff;--ink:#2D2928;--muted:#786E6A;--line:#EAE2DF;--blue:#356A9A;--amber:#9A6500;--red:#B23A35;--shadow:0 16px 42px rgba(72,47,41,.10)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#F2ECE9;color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #E8A093;outline-offset:2px}
+.app{width:min(100%,480px);min-height:100dvh;margin:0 auto;background:var(--bg);position:relative;padding-bottom:calc(88px + env(safe-area-inset-bottom));box-shadow:0 0 44px rgba(72,47,41,.09);overflow:hidden}
+.demo{padding:8px 18px;background:#FFF0EC;color:#8E4A40;font-size:11px;font-weight:700;text-align:center;border-bottom:1px solid #F6D8D0}
+header{height:62px;padding:0 20px;display:flex;align-items:center;gap:10px;position:sticky;top:0;background:rgba(255,252,251,.94);backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid rgba(234,226,223,.7)}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:850;letter-spacing:-.6px;color:#5B3733;flex:1}
+.mark{width:29px;height:29px;background:var(--primary);border-radius:9px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:6px}.mark i{background:white;border-radius:2px}.mark i:last-child{background:var(--peach)}
+.iconbtn{height:39px;width:39px;border:1px solid var(--line);border-radius:13px;background:#fff;display:grid;place-items:center}
+main{padding:18px 19px 24px}.page{display:none;animation:appear .18s ease}.page.active{display:block}@keyframes appear{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:24px;line-height:1.2;letter-spacing:-.8px;margin:3px 0 7px}h2{font-size:17px;letter-spacing:-.4px;margin:25px 0 12px}h3{font-size:14px;margin:0 0 5px}.muted{color:var(--muted)}.small{font-size:12px}.tiny{font-size:11px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}.right{text-align:right}.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 11px}.section-head h2{margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 4px 16px rgba(65,45,40,.025)}.hero{background:linear-gradient(135deg,#FFF0EC,#FFF9F6);border:1px solid #F7DCD5;border-radius:21px;padding:18px;margin:17px 0}.hero .amount{font-size:31px;font-weight:850;letter-spacing:-1.2px;margin:7px 0 4px}.eyebrow{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.btn{border:0;border-radius:13px;background:var(--primary);color:white;font-weight:750;padding:12px 15px;min-height:44px}.btn:active{background:var(--deep)}.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.text{background:transparent;color:var(--deep);padding:7px 9px;min-height:36px}.btn.full{width:100%}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:12px;white-space:nowrap}.chip.active{border-color:#F2B6AA;background:var(--soft);color:#8E4A40;font-weight:750}
+.pills{display:flex;gap:7px;overflow:auto;padding:1px 0 5px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
+.status{display:inline-flex;align-items:center;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:750;background:#F4F0EE;color:#6D625E;white-space:nowrap}.status.coral{background:var(--soft);color:#9B5145}.status.blue{background:#EAF1F8;color:#356A9A}.status.amber{background:#FFF3DF;color:#946000}.status.red{background:#FCEAE8;color:#A43C35}.status.gray{background:#F2EFED;color:#746B67}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:13px 11px}.stat strong{display:block;font-size:22px;letter-spacing:-.7px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}
+.tasklist{display:grid;gap:9px}.task{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff}.taskicon{height:38px;width:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--deep);font-size:16px;flex:none}.task .meta{font-size:11px;color:var(--muted);margin-top:4px}
+.orderlist{display:grid;gap:9px}.order{padding:14px;border:1px solid var(--line);background:#fff;border-radius:16px;cursor:pointer}.order:active{transform:scale(.99)}.order-title{font-weight:760;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.order-foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:13px;padding:0 12px;height:46px;margin:14px 0 11px}.search input{border:0;outline:0;background:transparent;width:100%;font-size:13px}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:750}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;min-height:44px}.field textarea{min-height:84px;resize:vertical}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);z-index:8;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.nav{border:0;background:transparent;color:#958984;display:grid;justify-items:center;gap:4px;padding:5px 0;border-radius:12px;font-size:10px;font-weight:650}.nav .glyph{font-size:18px;line-height:20px}.nav.active{color:var(--deep);background:var(--soft)}
+.modalback{position:fixed;inset:0;background:rgba(45,34,31,.38);z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}.modalback.show{display:flex}.modal{width:min(100%,456px);max-height:88dvh;overflow:auto;background:var(--bg);border-radius:23px 23px 17px 17px;padding:20px;box-shadow:var(--shadow);animation:up .2s ease}@keyframes up{from{transform:translateY(20px);opacity:.5}to{transform:none;opacity:1}}.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.close{border:0;background:#F2ECE9;border-radius:50%;height:34px;width:34px;font-size:18px}
+.toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#352D2A;color:#fff;border-radius:99px;padding:11px 16px;font-size:12px;z-index:30;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.template{padding:15px;border:1px solid var(--line);border-radius:17px;background:#fff}.template .symbol{height:42px;width:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:19px}
+.bar{height:8px;border-radius:99px;background:#F2ECE9;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.setting{padding:15px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.switch{width:46px;height:27px;border:0;border-radius:99px;background:#D9D0CC;padding:3px;transition:.2s}.switch:after{content:"";display:block;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:var(--primary)}.switch.on:after{transform:translateX(19px)}
+.notice{padding:12px;border-radius:13px;background:#F5F1EF;color:#756A65;font-size:11px;line-height:1.55;margin-top:14px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.empty b{display:block;color:var(--ink);margin:7px}
+@media(min-width:700px){body{padding:22px 0}.app{border-radius:30px;min-height:calc(100dvh - 44px);overflow:hidden}.bottom{bottom:22px;border-radius:0 0 30px 30px}.modalback{align-items:center}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="demo">INTERACTIVE DEMO · 샘플 데이터 · 실제 마켓/결제/메일 연동 없음</div>
+<header><div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span>AUTO HAND</div><button class="iconbtn" aria-label="알림" onclick="toast('새 알림이 없습니다')">♧</button><button class="iconbtn" aria-label="빠른 주문 추가" onclick="openAdd()">＋</button></header>
+<main>
+<section class="page active" id="home">
+<div class="eyebrow" id="todayLabel">MONDAY · 2026</div><h1>오늘의 작업을<br>가볍게 정리해요.</h1><p class="muted small">중요한 주문부터 차근차근 처리해 보세요.</p>
+<div class="hero"><div class="row between"><span class="eyebrow">이번 달 예상 정산액</span><span class="status coral">샘플 데이터</span></div><div class="amount" id="homeRevenue">₩1,248,000</div><div class="row between"><span class="small muted">기록된 공제 항목 반영</span><button class="btn text" onclick="navigate('earnings')">수익 보기 →</button></div></div>
+<div class="section-head"><h2>오늘 확인할 일</h2><span class="small muted">우선순위</span></div>
+<div class="tasklist">
+<div class="task"><div class="taskicon">⌕</div><div class="grow"><b>요구사항 확인</b><div class="meta">고객 입력 형식과 예외 조건 확인</div></div><strong id="needCount">2건</strong></div>
+<div class="task"><div class="taskicon">◷</div><div class="grow"><b>납기 임박</b><div class="meta">예정 납기와 테스트 일정 점검</div></div><strong id="dueCount">1건</strong></div>
+</div>
+<div class="section-head"><h2>주문 현황</h2><button class="btn text" onclick="navigate('orders')">전체 보기 →</button></div>
+<div class="stats">
+<div class="card stat"><span>전체 주문</span><strong id="totalCount">8</strong></div>
+<div class="card stat"><span>진행 중</span><strong id="activeCount">4</strong></div>
+<div class="card stat"><span>납품 준비</span><strong id="readyCount">1</strong></div>
+</div>
+<div class="section-head"><h2>최근 주문</h2><button class="btn text" onclick="navigate('orders')">주문 관리 →</button></div>
+<div class="orderlist" id="homeOrders"></div>
+<button class="btn full" style="margin-top:15px" onclick="openAdd()">＋ 새 주문 등록</button>
+</section>
+<section class="page" id="orders">
+<div class="row between"><div><div class="eyebrow">WORKSPACE</div><h1>주문 관리</h1></div><button class="btn" onclick="openAdd()">＋ 주문 추가</button></div>
+<div class="search"><span>⌕</span><input id="orderSearch" placeholder="주문명 또는 마켓 검색" oninput="renderOrders()"></div>
+<div class="pills" id="filters">
+<button class="chip active" data-filter="전체" onclick="setFilter('전체',this)">전체</button><button class="chip" data-filter="요구사항 확인" onclick="setFilter('요구사항 확인',this)">확인 필요</button><button class="chip" data-filter="작업 중" onclick="setFilter('작업 중',this)">작업 중</button><button class="chip" data-filter="테스트 중" onclick="setFilter('테스트 중',this)">테스트</button><button class="chip" data-filter="납품 준비" onclick="setFilter('납품 준비',this)">납품 준비</button><button class="chip" data-filter="완료" onclick="setFilter('완료',this)">완료</button>
+</div>
+<div class="section-head"><h2>주문 목록</h2><span class="small muted" id="orderCount">8건</span></div><div class="orderlist" id="orderList"></div>
+</section>
+<section class="page" id="templates">
+<div class="eyebrow">REUSABLE WORKFLOW</div><h1>템플릿</h1><p class="muted small">반복 작업의 시작점을 저장하고 재사용하세요.</p>
+<div class="search"><span>⌕</span><input id="templateSearch" placeholder="템플릿 검색" oninput="renderTemplates()"></div>
+<div class="pills" id="templateFilters"><button class="chip active" onclick="setTemplateFilter('전체',this)">전체</button><button class="chip" onclick="setTemplateFilter('엑셀·CSV',this)">엑셀·CSV</button><button class="chip" onclick="setTemplateFilter('PDF·문서',this)">PDF·문서</button><button class="chip" onclick="setTemplateFilter('파일·폴더',this)">파일·폴더</button></div>
+<div class="section-head"><h2>내 작업 템플릿</h2><span class="small muted" id="templateCount">4개</span></div><div class="tasklist" id="templateList"></div>
+<div class="notice">템플릿 복제는 이 브라우저의 데모 목록에만 추가됩니다. 실제 Python 파일을 생성하거나 실행하지 않습니다.</div>
+</section>
+<section class="page" id="earnings">
+<div class="eyebrow">FINANCE OVERVIEW</div><h1>수익 요약</h1><p class="muted small">실제 정산 자료를 입력해 추정치를 관리하세요.</p>
+<div class="pills" style="margin:17px 0"><button class="chip active" onclick="setPeriod('이번 달',this)">이번 달</button><button class="chip" onclick="setPeriod('지난달',this)">지난달</button><button class="chip" onclick="setPeriod('전체',this)">전체</button></div>
+<div class="hero"><div class="eyebrow">예상 정산액 · 샘플</div><div class="amount" id="netAmount">₩1,248,000</div><div class="small muted">총 주문액에서 기록된 공제 항목을 뺀 금액</div></div>
+<div class="card"><div class="row between" style="margin-bottom:15px"><b>정산 구성</b><span class="status blue">KRW 예시</span></div>
+<div class="row between small"><span class="muted">총 주문 금액</span><b id="gross">₩1,560,000</b></div><div class="bar" style="margin:8px 0 15px"><i style="width:100%"></i></div>
+<div class="row between small"><span class="muted">마켓 수수료</span><b id="fee">-₩234,000</b></div><div class="bar" style="margin:8px 0 15px"><i style="width:15%;background:#D8B4A9"></i></div>
+<div class="row between small"><span class="muted">환불·취소</span><b id="refund">-₩48,000</b></div><div class="bar" style="margin:8px 0 15px"><i style="width:3%;background:#C8BDB8"></i></div>
+<div class="row between small"><span class="muted">환전·지급 비용</span><b id="payout">-₩30,000</b></div><div class="bar" style="margin:8px 0 15px"><i style="width:2%;background:#B9C6D1"></i></div>
+<div class="row between" style="border-top:1px solid var(--line);padding-top:13px"><b>예상 정산액</b><b id="netBreakdown">₩1,248,000</b></div></div>
+<div class="stats" style="margin-top:12px"><div class="card stat"><span>작업 시간</span><strong>32h</strong></div><div class="card stat"><span>주문 건수</span><strong>8</strong></div><div class="card stat"><span>시간당 추정</span><strong>₩39k</strong></div></div>
+<div class="notice">세금·기타 사업 비용은 포함되지 않은 예시입니다. 따라서 이 값은 세후 순수익이 아닌 예상 정산액입니다. 수수료·환율·정산 조건은 실제 마켓 정산 자료로 교체해야 합니다.</div>
+</section>
+<section class="page" id="profile">
+<div class="eyebrow">PREFERENCES</div><h1>마이</h1><p class="muted small">운영 기본값과 데이터 설정을 관리합니다.</p>
+<div class="card" style="margin-top:18px"><div class="row"><div class="taskicon">A</div><div><b>개인 판매자 워크스페이스</b><div class="small muted">로컬 프로토타입 계정</div></div></div></div>
+<h2>기본 설정</h2>
+<div class="setting"><div><b class="small">기본 마켓</b><div class="tiny muted">새 주문 등록 시 기본값</div></div><select id="defaultMarket" onchange="saveSetting('market',this.value)" style="border:1px solid var(--line);border-radius:10px;padding:8px;background:white"><option>크몽</option><option>Fiverr</option><option>직접 입력</option></select></div>
+<div class="setting"><div><b class="small">납기 임박 알림</b><div class="tiny muted">마감 전 확인 표시</div></div><button class="switch on" id="notifySwitch" aria-label="납기 알림 설정" onclick="toggleSetting(this,'notify')"></button></div>
+<div class="setting"><div><b class="small">완료 주문 표시</b><div class="tiny muted">주문 목록에 완료 건 포함</div></div><button class="switch on" id="completedSwitch" aria-label="완료 주문 표시" onclick="toggleSetting(this,'completed')"></button></div>
+<h2>데이터 및 안내</h2>
+<div class="card"><b class="small">샘플 데이터 초기화</b><p class="tiny muted">브라우저에 저장한 데모 주문과 템플릿을 처음 상태로 되돌립니다.</p><button class="btn secondary full" onclick="resetDemo()">데모 데이터 초기화</button></div>
+<div class="notice">현재 프로토타입은 서버에 연결되지 않습니다. 데이터는 이 브라우저의 로컬 저장소에만 저장될 수 있으며, 실제 계정·고객 파일·외부 마켓 정보는 수집하지 않습니다.</div>
+</section>
+</main>
+<nav class="bottom" aria-label="주요 메뉴">
+<button class="nav active" data-page="home" onclick="navigate('home')"><span class="glyph">⌂</span>홈</button>
+<button class="nav" data-page="orders" onclick="navigate('orders')"><span class="glyph">▤</span>주문</button>
+<button class="nav" data-page="templates" onclick="navigate('templates')"><span class="glyph">▧</span>템플릿</button>
+<button class="nav" data-page="earnings" onclick="navigate('earnings')"><span class="glyph">₩</span>수익</button>
+<button class="nav" data-page="profile" onclick="navigate('profile')"><span class="glyph">◎</span>마이</button>
+</nav>
+</div>
+<div class="modalback" id="modalback" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"><div class="modalhead"><h2 id="modalTitle" style="margin:0">주문 추가</h2><button class="close" onclick="closeModal()" aria-label="닫기">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const seedOrders=[
+{id:1,title:"월간 매출 엑셀 자동 정리",market:"크몽",amount:180000,currency:"KRW",due:"오늘",status:"테스트 중",note:"시트 3개 통합, 중복 행 제거"},
+{id:2,title:"PDF 견적서 데이터 추출",market:"Fiverr",amount:95,currency:"USD",due:"내일",status:"요구사항 확인",note:"샘플 PDF와 출력 열 확인 필요"},
+{id:3,title:"폴더 파일명 일괄 변경",market:"크몽",amount:120000,currency:"KRW",due:"2일 후",status:"작업 중",note:"규칙 기반 접두어 추가"},
+{id:4,title:"CSV 인코딩 변환 도구",market:"Fiverr",amount:70,currency:"USD",due:"3일 후",status:"납품 준비",note:"UTF-8 변환과 오류 로그"},
+{id:5,title:"이미지 리사이즈 배치 처리",market:"크몽",amount:90000,currency:"KRW",due:"완료",status:"완료",note:"폴더 일괄 처리"},
+{id:6,title:"주간 리포트 자동 생성",market:"크몽",amount:210000,currency:"KRW",due:"4일 후",status:"작업 중",note:"엑셀 차트 포함"},
+{id:7,title:"PDF 페이지 분리 스크립트",market:"Fiverr",amount:55,currency:"USD",due:"완료",status:"완료",note:"페이지 범위 입력"},
+{id:8,title:"파일 중복 검사 자동화",market:"크몽",amount:150000,currency:"KRW",due:"5일 후",status:"요구사항 확인",note:"해시 비교 방식 협의"}
+];
+const seedTemplates=[
+{id:1,name:"엑셀 데이터 정리",category:"엑셀·CSV",desc:"중복 제거 · 열 정리 · 서식 통일",version:"v1.3",time:"2~3시간",icon:"▦"},
+{id:2,name:"CSV 인코딩 변환",category:"엑셀·CSV",desc:"UTF-8 · CP949 변환과 검증",version:"v1.1",time:"1~2시간",icon:"⇄"},
+{id:3,name:"PDF 표 데이터 추출",category:"PDF·문서",desc:"표 추출 · 열 매핑 · 결과 검수",version:"v1.0",time:"3~5시간",icon:"▤"},
+{id:4,name:"파일명 일괄 변경",category:"파일·폴더",desc:"규칙 기반 이름 변경 · 미리보기",version:"v2.0",time:"1시간",icon:"▧"}
+];
+let orders=load("ah-orders",seedOrders),templates=load("ah-templates",seedTemplates),filter="전체",templateFilter="전체",period="이번 달";
+function load(k,fallback){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fallback.map(x=>({...x}))}catch(e){return fallback.map(x=>({...x}))}}
+function persist(){try{localStorage.setItem("ah-orders",JSON.stringify(orders));localStorage.setItem("ah-templates",JSON.stringify(templates))}catch(e){}}
+function money(n,c="KRW"){return c==="USD"?"$"+Number(n).toLocaleString("en-US"):"₩"+Number(n).toLocaleString("ko-KR")}
+function statusClass(s){return s==="테스트 중"?"blue":s==="납품 준비"?"coral":s==="요구사항 확인"?"amber":s==="작업 중"?"gray":s==="완료"?"blue":"gray"}
+function badge(s){return '<span class="status '+statusClass(s)+'">'+s+'</span>'}
+function navigate(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));if(id==="orders")renderOrders();if(id==="templates")renderTemplates();window.scrollTo({top:0,behavior:"smooth"})}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove("show"),2100)}
+function openModal(title,body){document.getElementById("modalTitle").textContent=title;document.getElementById("modalBody").innerHTML=body;document.getElementById("modalback").classList.add("show")}
+function closeModal(){document.getElementById("modalback").classList.remove("show")}
+function openAdd(){openModal("새 주문 등록",'<form id="addForm" onsubmit="addOrder(event)"><div class="field"><label for="newTitle">주문명 *</label><input id="newTitle" required maxlength="70" placeholder="예: 엑셀 자동 정리 스크립트"></div><div class="row"><div class="field grow"><label for="newMarket">마켓</label><select id="newMarket"><option>크몽</option><option>Fiverr</option><option>직접 입력</option></select></div><div class="field grow"><label for="newCurrency">통화</label><select id="newCurrency"><option>KRW</option><option>USD</option></select></div></div><div class="row"><div class="field grow"><label for="newAmount">주문 금액 *</label><input id="newAmount" type="number" min="0" step="1" required placeholder="금액"></div><div class="field grow"><label for="newDue">납기</label><select id="newDue"><option>내일</option><option>오늘</option><option>2일 후</option><option>3일 후</option><option>5일 후</option><option>미정</option></select></div></div><div class="field"><label for="newNote">요청 메모</label><textarea id="newNote" placeholder="입력 파일, 출력 형식, 예외 조건 등"></textarea></div><button class="btn full" type="submit">주문 저장</button><button class="btn text full" type="button" onclick="closeModal()">취소</button></form>')}
+function addOrder(e){e.preventDefault();const title=document.getElementById("newTitle").value.trim(),amount=Number(document.getElementById("newAmount").value);if(!title||!Number.isFinite(amount)||amount<0){toast("주문명과 금액을 확인해 주세요");return}orders.unshift({id:Date.now(),title,market:document.getElementById("newMarket").value,amount,currency:document.getElementById("newCurrency").value,due:document.getElementById("newDue").value,status:"요구사항 확인",note:document.getElementById("newNote").value.trim()});persist();closeModal();renderAll();navigate("orders");toast("새 주문을 등록했어요")}
+function setFilter(v,el){filter=v;document.querySelectorAll("#filters .chip").forEach(b=>b.classList.toggle("active",b===el));renderOrders()}
+function orderCard(o){return '<article class="order" onclick="openOrder('+o.id+')"><div class="row between"><span class="order-title">'+esc(o.title)+'</span>'+badge(o.status)+'</div><div class="order-foot"><span>'+esc(o.market)+' · '+esc(o.due)+' 마감</span><b>'+money(o.amount,o.currency)+'</b></div></article>'}
+function renderOrders(){const q=(document.getElementById("orderSearch")?.value||"").toLowerCase();const list=orders.filter(o=>(filter==="전체"||o.status===filter)&&(o.title+" "+o.market).toLowerCase().includes(q));document.getElementById("orderList").innerHTML=list.length?list.map(orderCard).join(""):'<div class="empty">⌕<b>검색 결과가 없습니다</b><span class="small">검색어나 필터를 바꿔 보세요.</span></div>';document.getElementById("orderCount").textContent=list.length+"건"}
+function openOrder(id){const o=orders.find(x=>x.id===id);if(!o)return;openModal("주문 상세",'<div class="row between"><span class="status '+statusClass(o.status)+'">'+o.status+'</span><span class="small muted">'+esc(o.market)+'</span></div><h3 style="font-size:18px;margin:13px 0">'+esc(o.title)+'</h3><div class="row between small"><span class="muted">주문 금액</span><b>'+money(o.amount,o.currency)+'</b></div><div class="row between small" style="margin-top:7px"><span class="muted">납기</span><b>'+esc(o.due)+'</b></div><div class="notice">'+esc(o.note||"등록된 메모가 없습니다.")+'</div><h3 style="margin-top:19px">작업 체크리스트</h3><div class="setting"><span class="small">요구사항 및 입출력 확인</span><input type="checkbox" aria-label="요구사항 확인"></div><div class="setting"><span class="small">테스트 케이스 실행</span><input type="checkbox" aria-label="테스트 실행"></div><div class="setting"><span class="small">납품 파일·설명서 점검</span><input type="checkbox" aria-label="납품 파일 점검"></div><div class="field"><label for="changeStatus">내부 작업 상태 변경</label><select id="changeStatus"><option '+(o.status==="요구사항 확인"?"selected":"") +'>요구사항 확인</option><option '+(o.status==="작업 중"?"selected":"") +'>작업 중</option><option '+(o.status==="테스트 중"?"selected":"") +'>테스트 중</option><option '+(o.status==="납품 준비"?"selected":"") +'>납품 준비</option><option '+(o.status==="완료"?"selected":"") +'>완료</option></select></div><button class="btn full" onclick="updateOrder('+o.id+')">상태 저장</button><p class="tiny muted" style="margin-top:10px">이 상태는 자동손 내부 기록이며 외부 마켓 주문 상태를 변경하지 않습니다.</p>')}
+function updateOrder(id){const o=orders.find(x=>x.id===id);o.status=document.getElementById("changeStatus").value;persist();closeModal();renderAll();toast("내부 작업 상태를 저장했어요")}
+function setTemplateFilter(v,el){templateFilter=v;document.querySelectorAll("#templateFilters .chip").forEach(b=>b.classList.toggle("active",b===el));renderTemplates()}
+function renderTemplates(){const q=(document.getElementById("templateSearch")?.value||"").toLowerCase();const list=templates.filter(t=>(templateFilter==="전체"||t.category===templateFilter)&&(t.name+" "+t.desc).toLowerCase().includes(q));document.getElementById("templateCount").textContent=list.length+"개";document.getElementById("templateList").innerHTML=list.map(t=>'<div class="template"><div class="row"><div class="symbol">'+t.icon+'</div><div class="grow"><b>'+esc(t.name)+'</b><div class="tiny muted" style="margin-top:4px">'+esc(t.desc)+'</div></div><span class="status gray">'+esc(t.version)+'</span></div><div class="row between" style="margin-top:12px"><span class="tiny muted">'+esc(t.category)+' · '+esc(t.time)+'</span><button class="btn secondary" onclick="duplicateTemplate('+t.id+')">복제하기</button></div></div>').join("")||'<div class="empty">템플릿이 없습니다.</div>'}
+function duplicateTemplate(id){const t=templates.find(x=>x.id===id);templates.push({...t,id:Date.now(),name:t.name+" 복제본",version:"초안"});persist();renderTemplates();toast("템플릿을 데모 목록에 복제했어요")}
+function setPeriod(v,el){period=v;document.querySelectorAll("#earnings .chip").forEach(b=>b.classList.toggle("active",b===el));const data=v==="지난달"?[1320000,198000,0,22000,1100000]:v==="전체"?[4280000,642000,48000,62000,3528000]:[1560000,234000,48000,30000,1248000];["gross","fee","refund","payout","netAmount","netBreakdown"].forEach((id,i)=>document.getElementById(id).textContent=(i===1||i===2||i===3?"-":"")+money(data[[0,1,2,3,4,4][i]]));document.getElementById("homeRevenue").textContent=money(data[4]);}
+function saveSetting(k,v){try{localStorage.setItem("ah-setting-"+k,v)}catch(e){}toast("설정을 저장했어요")}
+function toggleSetting(el,k){el.classList.toggle("on");saveSetting(k,el.classList.contains("on")?"true":"false")}
+function resetDemo(){if(!confirm("이 브라우저의 데모 주문과 템플릿을 초기 상태로 되돌릴까요?"))return;orders=seedOrders.map(x=>({...x}));templates=seedTemplates.map(x=>({...x}));persist();renderAll();toast("데모 데이터를 초기화했어요")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderAll(){document.getElementById("totalCount").textContent=orders.length;document.getElementById("activeCount").textContent=orders.filter(o=>["작업 중","테스트 중","요구사항 확인"].includes(o.status)).length;document.getElementById("readyCount").textContent=orders.filter(o=>o.status==="납품 준비").length;document.getElementById("needCount").textContent=orders.filter(o=>o.status==="요구사항 확인").length+"건";document.getElementById("dueCount").textContent=orders.filter(o=>["오늘","내일"].includes(o.due)&&o.status!=="완료").length+"건";document.getElementById("homeOrders").innerHTML=orders.slice(0,3).map(orderCard).join("");renderOrders();renderTemplates()}
+document.getElementById("todayLabel").textContent=new Intl.DateTimeFormat("ko-KR",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(new Date()).toUpperCase();
+renderAll();
+</script>
+</body></html>
