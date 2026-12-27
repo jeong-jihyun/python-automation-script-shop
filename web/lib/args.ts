@@ -1,0 +1,50 @@
+// 실행 옵션을 다루는 규칙. 화면과 떼어 두어 시험(tests/args.test.ts)으로 확인한다.
+export type Script = { n: string; title: string; desc: string; level: string; pc: string; v: string };
+export const KINDS = ["전체", "초급", "중급", "PC 전용"] as const;
+export type Kind = (typeof KINDS)[number];
+export const MINE = "내파일";
+
+const SAME = [["합치", "병합", "모으"], ["나누", "분할", "분리"], ["바꾸", "변경", "변환"], ["지우", "제거", "삭제"], ["엑셀", "xlsx"], ["사진", "이미지"], ["글자 깨짐", "인코딩"], ["워드", "docx"]];
+/** '합치기'로 찾아도 '합칩니다', '병합'이 나오게 한다. 자모로 풀어 비교하면 '합치'가 '합칩'의 앞부분이 된다. */
+const forms = (w: string) => { const stem = w.length > 2 ? w.replace(/(하기|기)$/, "") : w; return [w, stem, ...SAME.filter((g) => g.some((x) => stem === x)).flat()].map((x) => x.normalize("NFD")); };
+export function findScripts(l: Script[], q: string, kind: Kind) {
+  const w = q.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean).map(forms);
+  return l.filter((s) => (kind === "전체" || (kind === "PC 전용" ? !!s.pc : !s.pc && s.level === kind)) && w.every((f) => f.some((x) => `${s.n} ${s.title} ${s.desc}`.toLowerCase().normalize("NFD").includes(x))));
+}
+/** 띄어쓰기로 나누되 따옴표 안은 한 덩어리로 본다. 따옴표가 닫히지 않았으면 null. */
+export function split(cmd: string): string[] | null {
+  const out: string[] = []; let cur: string | null = null, q = "";
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    if (q) { if (c === q) q = ""; else if (c === "\\" && q === '"' && /["\\]/.test(cmd[i + 1] ?? "")) cur += cmd[++i]; else cur += c; }
+    else if (c === "'" || c === '"') { q = c; cur ??= ""; }
+    else if (c === "\\" && i + 1 < cmd.length) cur = (cur ?? "") + cmd[++i];
+    else if (/\s/.test(c)) { if (cur !== null) out.push(cur); cur = null; }
+    else cur = (cur ?? "") + c;
+  }
+  if (q) return null;
+  if (cur !== null) out.push(cur);
+  return out;
+}
+export const join = (w: string[]) => w.map((x) => (/^[\w@%+=:,./가-힣-]+$/.test(x) ? x : `'${x.replace(/'/g, `'"'"'`)}'`)).join(" ");
+const ext = (s: string) => /\.(\w+)$/.exec(s)?.[1].toLowerCase() ?? "";
+/** 옵션의 sample 자리를 내 파일로 바꾼다. kept는 맞는 종류의 파일이 없어 샘플로 남은 자리. */
+export function withMine(cmd: string, names: string[]): { cmd: string; kept: string[] } {
+  const words = split(cmd); if (!words || !names.length) return { cmd, kept: [] };
+  const left = [...names], kept: string[] = [], used = new Map<string, string>();
+  const out = words.map((w) => {
+    if (!/^sample\w*(\/|$)/.test(w)) return w;
+    if (w.includes("*")) return `${MINE}/${w.split("/").pop()}`;
+    const e = ext(w); if (!e) return MINE; if (used.has(w)) return used.get(w)!;
+    const i = left.findIndex((n) => ext(n) === e);
+    if (i < 0) { kept.push(w); return w; }
+    const to = `${MINE}/${left.splice(i, 1)[0]}`; used.set(w, to); return to;
+  });
+  return { cmd: join(out), kept };
+}
+/** 이름이 같은 파일이 있으면 (2)를 붙이고, 폴더로 읽힐 글자는 바꾼다 */
+export function unique(names: string[]) {
+  const seen = new Set<string>();
+  return names.map((raw) => { const n = raw.replace(/[/\\\0]/g, "_"), dot = n.lastIndexOf("."), a = dot > 0 ? n.slice(0, dot) : n, b = dot > 0 ? n.slice(dot) : ""; let x = n; for (let i = 2; seen.has(x); i++) x = `${a} (${i})${b}`; seen.add(x); return x; });
+}
+export const size = (n: number) => n < 1024 ? `${n}B` : n < 1048576 ? `${(n / 1024).toFixed(1)}KB` : `${(n / 1048576).toFixed(1)}MB`;

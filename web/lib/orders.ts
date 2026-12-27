@@ -10,7 +10,7 @@ const FIRST: Box = { list: [], load: "load", owner: "", q: "", filter: "전체" 
 let now = FIRST;
 const listeners = new Set<() => void>();
 const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
-const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,created_at";
+const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,created_at";
 const read = (r: Order): Order => ({ ...r, amount: Number(r.amount) });
 
 let seq = 0;
@@ -43,7 +43,7 @@ export function useToday() {
 }
 
 export const NET = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
-const why = (e: { code?: string; message?: string }) => /HAND_QUOTA/.test(e.message ?? "") ? "주문은 2,000건까지 저장할 수 있어요. 오래된 주문을 지워 주세요." : e.code === "23514" ? "적은 내용을 다시 확인해 주세요." : e.code === "42501" || /JWT/.test(e.message ?? "") ? "로그인이 끊겼어요. 다시 로그인해 주세요." : NET;
+export const why = (e: { code?: string; message?: string }) => /HAND_QUOTA/.test(e.message ?? "") ? "주문은 2,000건까지 저장할 수 있어요. 오래된 주문을 지워 주세요." : e.code === "23514" ? "적은 내용을 다시 확인해 주세요." : e.code === "42501" || /JWT/.test(e.message ?? "") ? "로그인이 끊겼어요. 다시 로그인해 주세요." : NET;
 /** 번호를 미리 정해 보내므로, 끊겨서 다시 눌러도 같은 주문이 두 번 생기지 않는다 */
 export async function addOrder(id: string, d: Draft): Promise<string> {
   seq++;

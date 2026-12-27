@@ -1,0 +1,3 @@
+ko-2350.otf: Noto Sans CJK KR에서 KS X 1001 한글 2,350자와 기본 글자만 뽑은 글꼴. SIL Open Font License 1.1 (https://openfontlicense.org)
+*.whl: openpyxl(MIT), et_xmlfile(MIT), pypdf(BSD-3-Clause), python-docx(MIT). 각 파일 안에 라이선스가 들어 있습니다.
+../core-*: Pyodide, MPL-2.0 (https://github.com/pyodide/pyodide)

@@ -3,7 +3,7 @@ export type Market = "kmong" | "fiverr";
 export type Check = "in" | "out" | "env" | "smp";
 export type State = "open" | "hold" | "rejected" | "done";
 export type Draft = { title: string; market: Market; currency: "KRW" | "USD"; amount: number; due: string; request: string; memo: string };
-export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; created_at: string };
+export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; script: string | null; args: string; template: string | null; created_at: string };
 
 export const MARKET: Record<Market, string> = { kmong: "크몽", fiverr: "Fiverr" };
 export const STEPS = ["요구 확인", "작업", "테스트", "납품", "정산"];
@@ -36,7 +36,7 @@ export function dueText(o: Order, today: string): { text: string; tone: Tone } |
 }
 export function nextAction(o: Order): string {
   if (o.step === 0) { const m = missing(o); return m.length ? `${m.map((c) => c.name).join(", ")} 확인하기` : "작업 시작하기"; }
-  return ["", "스크립트 설정하기", "샘플로 테스트하기", "납품 묶음 만들기", "정산 금액 적기"][o.step];
+  return ["", o.script ? "스크립트 설정하기" : "스크립트 고르기", "샘플로 테스트하기", "납품 묶음 만들기", "정산 금액 적기"][o.step];
 }
 /** 마감이 빠른 순, 같으면 먼저 등록한 순 */
 export const byDue = (a: Order, b: Order) => a.due.localeCompare(b.due) || a.created_at.localeCompare(b.created_at);

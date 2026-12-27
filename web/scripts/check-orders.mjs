@@ -9,7 +9,7 @@ const user = { id: "11111111-1111-4111-8111-111111111111", aud: "authenticated",
 const part = (x) => Buffer.from(JSON.stringify(x)).toString("base64url"), exp = Math.floor(Date.now() / 1000) + 36000;
 const session = { access_token: `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: user.id, exp, role: "authenticated" })}.x`, token_type: "bearer", expires_in: 36000, expires_at: exp, refresh_token: "r", user };
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const ALL = ["in", "out", "env", "smp"], mk = (id, title, market, amount, due, step, x = {}) => ({ id: `${id}0000000-0000-4000-8000-000000000000`, title, market, currency: market === "fiverr" ? "USD" : "KRW", amount, due: day(due), step, state: "open", checks: ALL, request: "", memo: "", created_at: `2026-12-0${id}T00:00:00Z`, ...x });
+const ALL = ["in", "out", "env", "smp"], mk = (id, title, market, amount, due, step, x = {}) => ({ id: `${id}0000000-0000-4000-8000-000000000000`, title, market, currency: market === "fiverr" ? "USD" : "KRW", amount, due: day(due), step, state: "open", checks: ALL, request: "", memo: "", script: null, args: "", template: null, created_at: `2026-12-0${id}T00:00:00Z`, ...x });
 const seed = () => [
   mk(1, "지점별 매출 엑셀 합치기", "kmong", 90000, 0, 1, { request: "지점 120곳에서 온 11월 매출 엑셀을 한 파일로 합쳐 주세요." }),
   mk(2, "견적서 PDF에서 표 꺼내기", "fiverr", 60, 1, 0, { checks: ["in", "out"], request: "견적서 PDF 표를 엑셀로 옮기고 싶어요.\n샘플은 오늘 보낼게요.", memo: "재주문 고객" }),
@@ -45,7 +45,7 @@ for (const width of [360, 390, 884, 1440]) {
   await p.locator(".ord", { hasText: "견적서" }).click(); await p.getByText("2가지를 더 확인하면").waitFor(); await fits("detail");
   await p.getByRole("button", { name: "빠진 것 물어보는 문구" }).click(); const t = await p.locator("dialog textarea").inputValue(); assert.ok(t.includes("샘플 파일") && !t.includes("결과 파일")); await p.screenshot({ path: `layout-check/o-${width}-ask.png` });
   await p.locator("dialog").getByRole("button", { name: "복사" }).click(); await p.getByText("복사했어요").waitFor(); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), t); await p.locator("dialog[open]").getByRole("button", { name: "닫기" }).click();
-  await p.getByLabel("실행할 PC").check(); await p.getByLabel("샘플 파일").check(); await p.getByRole("button", { name: "작업 시작" }).click(); await p.getByText("3단계 개발에서 열립니다").waitFor(); assert.equal(dbOf("2").step, 1); await fits("started");
+  await p.getByLabel("실행할 PC").check(); await p.getByLabel("샘플 파일").check(); await p.getByRole("button", { name: "작업 시작" }).click(); await p.getByText("어떤 스크립트로 만들까요").waitFor(); assert.equal(dbOf("2").step, 1); await fits("started");
   await p.locator(".steps button").first().click(); await p.getByRole("button", { name: "요구 확인으로 되돌리기" }).click(); await p.getByRole("button", { name: "작업 시작" }).waitFor();
   // 끊겼을 때: 되돌리고 알려 준다
   down = true; await p.getByLabel("샘플 파일").uncheck(); await p.getByText("저장하지 못했어요").waitFor(); assert.ok(await p.getByLabel("샘플 파일").isChecked()); down = false;
