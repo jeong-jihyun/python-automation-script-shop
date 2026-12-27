@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "저장하는 정보" };
+export default function Privacy() {
+  return <><h1>저장하는 정보</h1><section className="card g text">
+    <h2>로그인할 때</h2><p>고른 로그인 방법에서 이름과 이메일을 받습니다. 카카오는 이메일을 받지 않습니다. 이 로그인은 같은 운영자의 다른 앱과 함께 씁니다.</p>
+    <h2>자동손에 저장하는 것</h2><p>마이에서 정한 기본 마켓, 환율, 마감 표시 여부입니다. 본인만 읽고 바꿀 수 있습니다.</p>
+    <h2>저장하지 않는 것</h2><p>카드와 계좌 번호, 마켓 비밀번호, 고객이 보낸 샘플 파일은 서버에 저장하지 않습니다.</p>
+    <h2>지우는 방법</h2><p>마이의 &lsquo;저장한 내용 지우기&rsquo;를 누르면 바로 지워집니다.</p>
+  </section></>;
+}
