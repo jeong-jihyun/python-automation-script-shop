@@ -10,7 +10,7 @@ const FIRST: Box = { list: [], load: "load", owner: "", q: "", filter: "전체" 
 let now = FIRST;
 const listeners = new Set<() => void>();
 const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
-const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,created_at";
+const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,test,revisions,delivered_at,created_at";
 const read = (r: Order): Order => ({ ...r, amount: Number(r.amount) });
 
 let seq = 0;
@@ -55,21 +55,23 @@ export async function addOrder(id: string, d: Draft): Promise<string> {
   } catch { return NET; }
 }
 let line: Promise<unknown> = Promise.resolve(); // 빠르게 눌러도 누른 순서대로 저장한다
-/** 화면을 먼저 바꾸고, 저장에 실패하면 바꾼 칸만 되돌린다. 성공하면 빈 글자. */
+/** 화면을 먼저 바꾸고, 저장에 실패하면 바꾼 칸만 되돌린다. 성공하면 빈 글자.
+ *  단계를 옮길 때는 저장된 뒤에 바꾼다. 먼저 바꾸면 끊겼을 때 테스트 결과 화면이 닫혀 사라진다. */
 export async function editOrder(id: string, change: Partial<Order>): Promise<string> {
   const before = now.list.find((o) => o.id === id); if (!before) return "주문을 찾지 못했어요.";
+  if (((change.script ?? before.script) !== before.script || (change.args ?? before.args) !== before.args) && !change.test) change = { ...change, test: null }; // 스크립트나 옵션이 바뀌면 앞의 테스트는 못 쓴다(DB도 같은 규칙)
   seq++;
   const set = (x: Partial<Order>) => put({ list: now.list.map((o) => (o.id === id ? { ...o, ...x } : o)) });
-  set(change);
+  const first = change.step === undefined; if (first) set(change);
   const undo = Object.fromEntries(Object.keys(change).map((k) => [k, before[k as keyof Order]])) as Partial<Order>;
   try {
     const send = line.then(async () => (await sb()).from("hand_orders").update(change).eq("id", id).select("id"));
     line = send.catch(() => {});
     const { data, error } = await send;
-    if (error) { set(undo); return why(error); }
+    if (error) { if (first) set(undo); return why(error); }
     if (!data.length) { put({ list: now.list.filter((o) => o.id !== id) }); return "다른 기기에서 지운 주문이에요."; }
-    return "";
-  } catch { set(undo); return NET; }
+    if (!first) set(change); return "";
+  } catch { if (first) set(undo); return NET; }
 }
 export async function dropOrder(id: string): Promise<string> {
   seq++;

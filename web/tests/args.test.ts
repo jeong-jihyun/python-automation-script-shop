@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { byRun, findScripts, join, newest, split, unique, withMine } from "../lib/args.ts";
+import { byRun, findScripts, join, newest, planTest, skipped, split, unique, withMine } from "../lib/args.ts";
 const lib = JSON.parse(fs.readFileSync("public/lib/index.json", "utf8"));
 
 test("나누고 다시 합친다", () => {
@@ -26,4 +26,17 @@ test("최근 실행 순", () => {
   const r = (ran_at: string, result: "ok" | "error" = "ok") => ({ ran_at, result }), a = { "005": r("2026-12-27T03:00:00.000Z"), "003": r("2026-12-27T01:00:00+00:00") }, b = { "003": r("2026-12-27T04:00:00.000Z", "error"), "005": r("2026-12-26T00:00:00Z") };
   const m = newest(a, b); assert.equal(m["003"].result, "error"); assert.equal(m["005"], a["005"]);
   assert.deepEqual(byRun(lib, m).slice(0, 4).map((s: { n: string }) => s.n), ["003", "005", "001", "002"]); assert.equal(lib[0].n, "001");
+});
+test("고객 샘플 시험 계획", () => {
+  const p = (c: string, n: string[], f = {}) => { const x = planTest(c, n, f)!; return [x.each, x.runs.map((r) => r.cmd), x.kept, x.unused]; };
+  assert.deepEqual(p("sample -o out/a.csv", ["1.csv", "2.csv"]), [false, ["내파일 -o out/a.csv"], [], []]);
+  assert.deepEqual(p("sample/a.csv --rules sample/r.json", ["b.csv", "a.csv", "x.txt"]), [true, ["내파일/a.csv --rules sample/r.json", "내파일/b.csv --rules sample/r.json"], ["sample/r.json"], ["x.txt"]]);
+  assert.deepEqual(planTest("sample/a.csv", ["b.csv", "a.csv", "x.txt"])!.runs[1].names, ["b.csv", "x.txt"]);
+  assert.deepEqual(p("sample/bank.csv sample/book.csv", ["가장부.csv", "bank.csv"]), [false, ["내파일/bank.csv 내파일/가장부.csv"], [], []]);
+  assert.deepEqual(p("sample/bank.csv sample/book.csv", ["1.csv", "2.csv"], { "sample/bank.csv": "2.csv" }), [false, ["내파일/2.csv 내파일/1.csv"], [], []]);
+  assert.deepEqual(p("sample/a.csv", ["x.pdf"]), [false, [], ["sample/a.csv"], ["x.pdf"]]); assert.deepEqual(p("--year 2027", []), [false, ["--year 2027"], [], []]);
+  assert.equal(planTest("'a", []), null); assert.equal(planTest("sample", [])!.runs.length, 0);
+});
+test("건너뛴 것 찾기", () => {
+  assert.equal(skipped("완료\n[건너뜀] a.csv: 헤더가 달라요"), "[건너뜀] a.csv: 헤더가 달라요"); assert.equal(skipped("변환 대상 3개, 건너뜀 0개, 실패 0개"), ""); assert.equal(skipped("변환 대상 3개, 건너뜀 10개"), "변환 대상 3개, 건너뜀 10개"); assert.equal(skipped("끝"), "");
 });

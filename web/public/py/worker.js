@@ -52,7 +52,7 @@ def run(d, cmd):
         except BaseException: traceback.print_exc(); code = 1; crash = True
     sec = time.time() - t; os.chdir(d); sys.path.remove(d); sys.stdin = si; os.environ.clear(); os.environ.update(env)
     new = snap(d); names = [k for k, v in sorted(new.items()) if old.get(k) != v]
-    return json.dumps({'code': code, 'crash': crash, 'out': o.getvalue(), 'cut': o.n > 300000, 'sec': sec, 'more': max(0, len(names) - 50), 'files': [{'name': k, 'size': new[k][0], **peek(os.path.join(d, k))} for k in names[:50]]})
+    return json.dumps({'code': code, 'crash': crash, 'out': o.getvalue(), 'cut': o.n > 300000, 'sec': sec, 'more': max(0, len(names) - 1000), 'files': [{'name': k, 'size': new[k][0], **(peek(os.path.join(d, k)) if i < 50 else {})} for i, k in enumerate(names[:1000])]})
 `;
 let py, boot, going = false; const have = new Set(), say = (text) => postMessage({ say: text });
 const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u.split("/").pop()} (${r.status})`); return new Uint8Array(await r.arrayBuffer()); };
@@ -82,8 +82,8 @@ onmessage = async ({ data }) => {
     await (boot ??= start()); await need(data.tools); say("실행하고 있어요"); going = true;
     const d = "/w/run"; py.globals.get("ready")(d);
     for (const [name, bytes, ms] of data.files) { const p = `${d}/${name}`; py.FS.mkdirTree(p.replace(/\/[^/]+$/, "")); py.FS.writeFile(p, bytes); if (ms) py.FS.utime(p, ms, ms); }
-    const r = JSON.parse(py.globals.get("run")(d, data.cmd)); let left = 60e6;
-    for (const f of r.files) if (f.image && f.size <= left) { f.bytes = py.FS.readFile(`${d}/${f.name}`); left -= f.size; }
+    const r = JSON.parse(py.globals.get("run")(d, data.cmd)); let left = 200e6;
+    for (const f of r.files) if (f.size <= left) { f.bytes = py.FS.readFile(`${d}/${f.name}`); left -= f.size; }
     going = false; postMessage({ done: r }, r.files.filter((f) => f.bytes).map((f) => f.bytes.buffer));
   } catch (e) { boot = py ? boot : undefined; postMessage({ fail: String(e?.message ?? e).slice(0, 300), going }); }
 };

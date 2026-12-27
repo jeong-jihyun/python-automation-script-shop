@@ -38,23 +38,41 @@ export function split(cmd: string): string[] | null {
 }
 export const join = (w: string[]) => w.map((x) => (/^[\w@%+=:,./가-힣-]+$/.test(x) ? x : `'${x.replace(/'/g, `'"'"'`)}'`)).join(" ");
 const ext = (s: string) => /\.(\w+)$/.exec(s)?.[1].toLowerCase() ?? "";
+const SLOT = /^sample\w*(\/|$)/, base = (s: string) => s.split("/").pop() ?? s;
+/** 짝지은 파일 이름. 이름이 같은 것끼리 먼저, 나머지는 이름 순서대로 같은 종류끼리. fix는 사람이 고른 짝. */
+function pair(slots: string[], names: string[], fix: Record<string, string>) {
+  const got: Record<string, string> = {}, left = [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const take = (w: string, i: number) => { if (i >= 0 && !got[w]) got[w] = left.splice(i, 1)[0]; };
+  for (const w of slots) take(w, left.indexOf(fix[w] ?? "")); for (const w of slots) take(w, left.indexOf(base(w))); for (const w of slots) take(w, left.findIndex((n) => ext(n) === ext(w)));
+  return got;
+}
+const fill = (words: string[], got: Record<string, string>) => join(words.map((w) => !SLOT.test(w) ? w : w.includes("*") ? `${MINE}/${base(w)}` : !ext(w) ? MINE : got[w] ? `${MINE}/${got[w]}` : w));
+const slotsOf = (words: string[]) => [...new Set(words)].filter((w) => SLOT.test(w) && !w.includes("*") && ext(w));
 /** 옵션의 sample 자리를 내 파일로 바꾼다. kept는 맞는 종류의 파일이 없어 샘플로 남은 자리. */
 export function withMine(cmd: string, names: string[]): { cmd: string; kept: string[] } {
   const words = split(cmd); if (!words || !names.length) return { cmd, kept: [] };
-  const left = [...names], kept: string[] = [], used = new Map<string, string>();
-  const out = words.map((w) => {
-    if (!/^sample\w*(\/|$)/.test(w)) return w;
-    if (w.includes("*")) return `${MINE}/${w.split("/").pop()}`;
-    const e = ext(w); if (!e) return MINE; if (used.has(w)) return used.get(w)!;
-    const i = left.findIndex((n) => ext(n) === e);
-    if (i < 0) { kept.push(w); return w; }
-    const to = `${MINE}/${left.splice(i, 1)[0]}`; used.set(w, to); return to;
-  });
-  return { cmd: join(out), kept };
+  const slots = slotsOf(words), got = pair(slots, names, {});
+  return { cmd: fill(words, got), kept: slots.filter((w) => !got[w]) };
+}
+/** 고객 샘플로 어떻게 시험할지. need: 파일이 필요한가 / pairs: 두 개 이상 짝지어야 하는 자리 / runs: 실행 목록 / kept: 우리 샘플을 설정 파일로 쓰는 자리 / unused: 옵션에 바로 쓰이지 않는 파일(설정이 가리키는 파일일 수 있어 함께 넣어는 준다).
+ *  고객에게 주는 public/kit/run.py의 plan과 같은 규칙이다. 한쪽을 고치면 다른 쪽도 고친다. */
+export type Plan = { need: boolean; each: boolean; pairs: [slot: string, name: string][]; runs: { cmd: string; names: string[] }[]; kept: string[]; unused: string[] };
+export function planTest(cmd: string, names: string[], fix: Record<string, string> = {}): Plan | null {
+  const words = split(cmd); if (!words) return null;
+  const folder = words.some((w) => SLOT.test(w) && (w.includes("*") || !ext(w))), slots = slotsOf(words), got = pair(slots, names, fix), used = slots.flatMap((w) => got[w] ?? []), kept = slots.filter((w) => !got[w]), pairs = slots.length > 1 ? slots.map((w) => [w, got[w] ?? ""] as [string, string]) : [];
+  if (!folder && !slots.length) return { need: false, each: false, pairs, runs: [{ cmd, names }], kept, unused: [] };
+  if (folder || !used.length) return { need: true, each: false, pairs, runs: folder && names.length ? [{ cmd: fill(words, got), names }] : [], kept, unused: folder ? [] : names };
+  for (const w of slots) {
+    const others = slots.filter((x) => x !== w && got[x]).map((x) => got[x]), same = names.filter((n) => ext(n) === ext(w) && !others.includes(n));
+    if (same.length > 1 && slots.filter((x) => ext(x) === ext(w)).length === 1) { const all = [...same, ...others]; return { need: true, each: true, pairs: pairs.filter(([x]) => x !== w), runs: same.sort((a, b) => (a < b ? -1 : 1)).map((n) => ({ cmd: fill(words, { ...got, [w]: n }), names: [n, ...names.filter((x) => !same.includes(x))] })), kept, unused: names.filter((n) => !all.includes(n)) }; }
+  }
+  return { need: true, each: false, pairs, runs: [{ cmd: fill(words, got), names }], kept, unused: names.filter((n) => !used.includes(n)) };
 }
 /** 이름이 같은 파일이 있으면 (2)를 붙이고, 폴더로 읽힐 글자는 바꾼다 */
 export function unique(names: string[]) {
   const seen = new Set<string>();
   return names.map((raw) => { const n = raw.replace(/[/\\\0]/g, "_"), dot = n.lastIndexOf("."), a = dot > 0 ? n.slice(0, dot) : n, b = dot > 0 ? n.slice(dot) : ""; let x = n; for (let i = 2; seen.has(x); i++) x = `${a} (${i})${b}`; seen.add(x); return x; });
 }
+/** 정상으로 끝났어도 "건너뜀"이라고 말한 첫 줄. 고객 파일이 조용히 빠지는 것을 놓치지 않게 한다. "건너뜀 0개"는 아니다. */
+export const skipped = (out: string) => out.split("\n").find((l) => /건너(뜀|뛰|뜁)/.test(l) && !/건너(뜀|뛴[^0-9]*)\]?\s*:?\s*0(?!\d)/.test(l))?.trim().slice(0, 200) ?? "";
 export const size = (n: number) => n < 1024 ? `${n}B` : n < 1048576 ? `${(n / 1024).toFixed(1)}KB` : `${(n / 1048576).toFixed(1)}MB`;

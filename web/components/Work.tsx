@@ -32,7 +32,7 @@ export function Work({ o, edit }: { o: Order; edit: (x: Partial<Order>) => Promi
   return <>
     <section className="card g tight"><div className="row"><h2>{t?.name ?? s.title}</h2><Kind s={s} /></div><p className="mut">{t ? `내 템플릿 · ${s.n} ${s.title}` : `${s.n} · ${s.desc}`}</p>{now && <button className="btn" disabled={busy} onClick={() => setChange(true)}>다른 스크립트로 바꾸기</button>}</section>
     {msg && <p className="done" role="status">{msg}</p>}
-    <Runner key={`${o.script}${o.template}`} n={s.n} args={o.args} foot={(cmd) => now && <>
+    <Runner key={`${o.script}${o.template}`} n={s.n} keep={o.id} args={o.args} foot={(cmd) => now && <>
       {cmd !== o.args && <button className="btn" disabled={busy} onClick={() => void save({ args: cmd }).then((ok) => ok && setMsg("이 주문의 옵션을 저장했어요"))}>이 주문의 옵션으로 저장</button>}
       <button className="btn" disabled={busy} onClick={() => void save({ args: cmd, step: 2 })}>이 설정으로 테스트 단계 가기</button></>} />
   </>;

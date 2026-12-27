@@ -9,7 +9,7 @@ import { addOrder, editOrder, setView, useToday } from "@/lib/orders";
 import { Ask } from "./Ask";
 
 const KEEP = "jadongson.new"; // 적다 만 새 주문. 이 탭에서만 남고 등록하면 지운다.
-const start = (o?: Order): Form => o ? { title: o.title, market: o.market, amount: String(o.amount), due: o.due, request: o.request, memo: o.memo } : { title: "", market: "kmong", amount: "", due: "", request: "", memo: "" };
+const start = (o?: Order): Form => o ? { title: o.title, market: o.market, amount: String(o.amount), due: o.due, request: o.request, memo: o.memo, revisions: String(o.revisions) } : { revisions: "1", title: "", market: "kmong", amount: "", due: "", request: "", memo: "" };
 export function OrderForm({ order }: { order?: Order }) {
   const a = useAccount(), today = useToday(), router = useRouter(), id = useRef("");
   const [f, setF] = useState<Form>(() => start(order)), [errs, setErrs] = useState<Errors>({}), [err, setErr] = useState(""), [busy, setBusy] = useState(false), ready = useRef(!!order), box = useRef<HTMLFormElement>(null);
@@ -42,6 +42,7 @@ export function OrderForm({ order }: { order?: Order }) {
       <div className="pair"><label className="f">금액 ({f.market === "fiverr" ? "달러" : "원"})<input inputMode="decimal" value={f.amount} placeholder={f.market === "fiverr" ? "60" : "90,000"} {...bad("amount")} onChange={(e) => set({ amount: e.target.value })} />{note("amount")}</label>
         <label className="f">마감 날짜<input type="date" value={f.due} {...bad("due")} onChange={(e) => set({ due: e.target.value })} />{note("due")}</label></div>
       <label className="f">고객 요청<textarea rows={5} value={f.request} placeholder="마켓 메시지 내용을 붙여 넣으세요. 연락처 같은 개인정보는 빼 주세요." {...bad("request")} onChange={(e) => set({ request: e.target.value })} />{note("request")}</label>
+      <label className="f">{order ? "남은 수정 횟수" : "수정해 주기로 한 횟수"}<select value={f.revisions} onChange={(e) => set({ revisions: e.target.value })}>{[...new Set([0, 1, 2, 3, 5, 10, Number(f.revisions)])].sort((x, y) => x - y).map((n) => <option key={n} value={n}>{n ? `${n}회` : "없음"}</option>)}</select></label>
       <label className="f">내 메모 (선택)<textarea rows={2} value={f.memo} {...bad("memo")} onChange={(e) => set({ memo: e.target.value })} />{note("memo")}</label>
       <div className="acts"><button type="button" className="btn" onClick={() => router.push(order ? `/orders/${order.id}` : "/orders")}>취소</button><button className="btn p grow" disabled={busy}>{busy ? "저장하는 중" : order ? "저장" : "등록"}</button></div>
     </form>

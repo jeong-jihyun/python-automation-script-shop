@@ -9,7 +9,7 @@ const user = { id: "11111111-1111-4111-8111-111111111111", aud: "authenticated",
 const part = (x) => Buffer.from(JSON.stringify(x)).toString("base64url"), exp = Math.floor(Date.now() / 1000) + 36000;
 const session = { access_token: `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: user.id, exp, role: "authenticated" })}.x`, token_type: "bearer", expires_in: 36000, expires_at: exp, refresh_token: "r", user };
 const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const ALL = ["in", "out", "env", "smp"], mk = (id, title, market, amount, due, step, x = {}) => ({ id: `${id}0000000-0000-4000-8000-000000000000`, title, market, currency: market === "fiverr" ? "USD" : "KRW", amount, due: day(due), step, state: "open", checks: ALL, request: "", memo: "", script: null, args: "", template: null, created_at: `2026-12-0${id}T00:00:00Z`, ...x });
+const ALL = ["in", "out", "env", "smp"], mk = (id, title, market, amount, due, step, x = {}) => ({ id: `${id}0000000-0000-4000-8000-000000000000`, title, market, currency: market === "fiverr" ? "USD" : "KRW", amount, due: day(due), step, state: "open", checks: ALL, request: "", memo: "", script: null, args: "", template: null, test: null, revisions: 1, delivered_at: null, created_at: `2026-12-0${id}T00:00:00Z`, ...x });
 const seed = () => [
   mk(1, "지점별 매출 엑셀 합치기", "kmong", 90000, 0, 1, { request: "지점 120곳에서 온 11월 매출 엑셀을 한 파일로 합쳐 주세요." }),
   mk(2, "견적서 PDF에서 표 꺼내기", "fiverr", 60, 1, 0, { checks: ["in", "out"], request: "견적서 PDF 표를 엑셀로 옮기고 싶어요.\n샘플은 오늘 보낼게요.", memo: "재주문 고객" }),

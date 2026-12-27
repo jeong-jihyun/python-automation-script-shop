@@ -20,3 +20,9 @@ export function runPython(job: Job, say: (text: string) => void): Promise<Result
 }
 /** 돌고 있으면 바로 끊는다. 다음 실행 때 다시 준비한다. */
 export function stopPython() { if (!fail) return; const no = fail; fail = null; kill(); no(new Stopped()); }
+/** 고른 파일을 실행기에 넣을 모양으로 읽는다. 읽지 못하면 DOMException. */
+export const readFiles = (l: File[], names: string[], dir: string) => Promise.all(l.map(async (f, i) => [`${dir}/${names[i]}`, new Uint8Array(await f.arrayBuffer()), f.lastModified] as [string, Uint8Array<ArrayBuffer>, number]));
+/** 주문마다 고른 파일. 작업과 테스트를 오가도 다시 고르지 않게 이 탭이 열려 있는 동안만 기억한다. */
+export const picked = new Map<string, File[]>();
+export const tooBig = (l: File[]) => l.length > 500 || l.reduce((a, x) => a + x.size, 0) > 100 * 1048576;
+export const BIG = "한 번에 500개, 모두 합쳐 100MB까지 넣을 수 있어요.";
