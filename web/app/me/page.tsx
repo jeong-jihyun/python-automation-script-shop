@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Ask } from "@/components/Ask";
+import { SampleBox } from "@/components/Sample";
 import { eraseMine, saveSettings, signOut, useAccount } from "@/lib/account";
 import type { Settings } from "@/lib/account";
 import type { Market } from "@/lib/order";
@@ -30,7 +31,7 @@ export default function MePage() {
       <div className="two">
         <div className="g">{a.me && <section className="card g"><h2>계정</h2><div><b>{a.me.name}</b><p className="mut">{[a.me.email, a.me.via && `${a.me.via}로 로그인`].filter(Boolean).join(" · ")}</p></div>
           <div className="acts"><button className="btn" onClick={() => void signOut()}>로그아웃</button><button className="btn text" onClick={() => dlg.current?.showModal()}>저장한 내용 지우기</button></div></section>}
-        <section className="card g"><h2>고객 파일</h2><p>샘플 파일은 이 기기 안에서만 열고 서버로 보내지 않습니다.</p><Link className="inline" href="/privacy">저장하는 정보 보기</Link></section></div>
+        <section className="card g"><h2>고객 파일</h2><p>샘플 파일은 이 기기 안에서만 열고 서버로 보내지 않습니다.</p><Link className="inline" href="/privacy">저장하는 정보 보기</Link></section><SampleBox /></div>
         <section className="card g"><h2>기본값</h2>{!ok && <p className="mut">로그인하면 바꿀 수 있어요.</p>}
           <label className="f">새 주문의 마켓<select value={s.market} disabled={!ok} onChange={(e) => void save({ market: e.target.value as Market })}><option value="kmong">크몽</option><option value="fiverr">Fiverr</option></select></label>
           <form onSubmit={(e) => { e.preventDefault(); saveRate(); }}><label className="f">1달러를 몇 원으로 볼까요<input id="rate" inputMode="decimal" enterKeyHint="done" value={rate} disabled={!ok} onChange={(e) => setRate(e.target.value)} onBlur={saveRate} /></label></form>

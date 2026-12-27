@@ -10,6 +10,7 @@ import { PERIODS, byWork, inPeriod, inWon, months, perHour, timeText, total, won
 import type { Period } from "@/lib/revenue";
 import { useTemplates } from "@/lib/templates";
 import { Ask } from "./Ask";
+import { SampleNote } from "./Sample";
 
 export function Revenue() {
   const a = useAccount(), { list, load } = useOrders(), tpl = useTemplates().list, today = useToday(), [p, setP] = useState<Period>("이번 달"), [all, setAll] = useState(false);
@@ -20,6 +21,7 @@ export function Revenue() {
   const name = (o: Order) => tpl.find((x) => x.id === o.template)?.name ?? scriptOf(o.script)?.title ?? "기타", work = byWork(l, name), top = work[0]?.hour || 1, m = months(list, today), high = Math.max(1, ...m.map((x) => x.net)), usd = l.some((o) => o.currency === "USD");
   return (
     <>
+      <SampleNote />
       {wait.length > 0 && <section className="ask"><p><b>정산을 적지 않은 주문이 {wait.length}건 있어요.</b> 적어야 수익에 들어갑니다.</p><Link className="btn" href={wait.length === 1 ? `/orders/${wait[0].id}` : "/orders"} onClick={() => setView({ q: "", filter: wait.length === 1 ? "전체" : "정산" })}>정산 적기</Link></section>}
       <div className="filters">{PERIODS.map((x) => <button key={x} aria-pressed={x === p} onClick={() => { setP(x); setAll(false); }}>{x}</button>)}</div>
       {!l.length ? <section className="card empty g"><p><b>{p === "전체" || !any ? "아직 정산한 주문이 없어요." : `${p}에 정산한 주문이 없어요.`}</b><br />주문의 마지막 단계에서 수수료와 작업 시간을 적으면 여기에 모입니다.</p></section> : <div className="two">

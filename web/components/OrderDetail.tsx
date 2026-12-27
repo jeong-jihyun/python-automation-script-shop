@@ -34,7 +34,7 @@ function Detail({ o }: { o: Order }) {
   return (
     <>
       <Back />
-      <div className="g tight"><div className="tags"><Status o={o} /><Due o={o} today={today} /></div><h1>{o.title}</h1><p className="mut">{MARKET[o.market]} · {money(o)} · {Number(o.due.slice(5, 7))}월 {Number(o.due.slice(8))}일 마감</p></div>
+      <div className="g tight"><div className="tags"><Status o={o} /><Due o={o} today={today} />{o.sample && <span className="chip-s">예시</span>}</div><h1>{o.title}</h1><p className="mut">{MARKET[o.market]} · {money(o)} · {Number(o.due.slice(5, 7))}월 {Number(o.due.slice(8))}일 마감</p></div>
       {err && <p className="error" role="alert">{err}</p>}
       {o.state === "hold" && <section className="ask"><p><b>잠시 멈춘 주문이에요.</b> 홈의 할 일에는 나오지 않습니다.</p><button className="btn" onClick={() => void edit({ state: "open" })}>다시 진행</button></section>}
       {o.state === "rejected" && <section className="ask warn"><p><b>받지 않기로 한 주문이에요.</b> 마켓에서도 취소나 거절을 처리해 주세요.</p><span className="acts"><button className="btn" onClick={() => setMsg(REJECT)}>거절 문구</button><button className="btn" onClick={() => void edit({ state: "open" })}>거절 취소</button></span></section>}

@@ -18,9 +18,9 @@ export function readSettle(f: SettleForm, o: Pick<Order, "amount" | "currency">,
   return { errors, value: { fee: cents(fee), cost: cents(cost), refund: cents(refund), minutes, rate: usd ? cents(rate) : null, settled_on: f.day } };
 }
 export const startSettle = (o: Order, usdRate: number, today: string): SettleForm => ({ fee: o.fee === null ? "" : String(o.fee), cost: o.cost ? String(o.cost) : "", refund: o.refund ? String(o.refund) : "", h: o.minutes ? String(Math.floor(o.minutes / 60)) : "", m: o.minutes ? String(o.minutes % 60) : "", rate: String(o.rate ?? usdRate), day: o.settled_on ?? today });
-/** 같은 마켓에서 가장 최근에 정산한 주문의 수수료 비율. 정해진 요율을 짐작해 넣지 않고 내 기록만 쓴다. */
+/** 같은 마켓에서 가장 최근에 정산한 주문의 수수료 비율. 정해진 요율을 짐작해 넣지 않고 내 기록만 쓴다. 예시와 실제는 섞지 않는다. */
 export function lastFee(list: Order[], o: Order): number | null {
-  const x = list.filter((y) => y.id !== o.id && y.state === "done" && y.market === o.market && y.fee !== null && y.amount > 0).sort((a, b) => (b.settled_on ?? "").localeCompare(a.settled_on ?? ""))[0];
+  const x = list.filter((y) => y.id !== o.id && y.sample === o.sample && y.state === "done" && y.market === o.market && y.fee !== null && y.amount > 0).sort((a, b) => (b.settled_on ?? "").localeCompare(a.settled_on ?? ""))[0];
   return x ? x.fee! / x.amount : null;
 }
 export const feeOf = (o: Pick<Order, "amount" | "currency">, ratio: number) => o.currency === "USD" ? cents(o.amount * ratio) : Math.round(o.amount * ratio);

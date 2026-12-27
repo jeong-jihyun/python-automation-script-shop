@@ -4,7 +4,7 @@ import type { Order } from "../lib/order.ts";
 import { byDue, dueText, readForm } from "../lib/order.ts";
 import { byWork, feeOf, inPeriod, inWon, lastFee, monthOf, months, perHour, readSettle, startSettle, timeText, total } from "../lib/revenue.ts";
 const T = "2027-01-15";
-const mk = (x: Partial<Order> = {}): Order => ({ id: "1", title: "합치기", market: "kmong", currency: "KRW", amount: 90000, due: "2026-12-20", request: "", memo: "", step: 4, state: "done", checks: [], script: "001", args: "", template: null, test: null, revisions: 1, delivered_at: null, fee: 18000, cost: 0, refund: 0, minutes: 72, rate: null, settled_on: "2027-01-10", created_at: "2026-12-01", ...x });
+const mk = (x: Partial<Order> = {}): Order => ({ id: "1", title: "합치기", market: "kmong", currency: "KRW", amount: 90000, due: "2026-12-20", request: "", memo: "", step: 4, state: "done", checks: [], script: "001", args: "", template: null, test: null, revisions: 1, delivered_at: null, fee: 18000, cost: 0, refund: 0, minutes: 72, rate: null, settled_on: "2027-01-10", sample: false, created_at: "2026-12-01", ...x });
 const usd = (x: Partial<Order> = {}) => mk({ market: "fiverr", currency: "USD", amount: 60.5, fee: 12.1, cost: 1.33, refund: 0, rate: 1433.33, minutes: 90, ...x });
 
 test("원으로 바꾼 값의 합이 꼭 맞는다", () => {

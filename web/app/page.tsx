@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Ask } from "@/components/Ask";
 import { Due } from "@/components/Orders";
+import { SampleNote } from "@/components/Sample";
 import { Icon } from "@/components/icons";
 import type { IconName } from "@/components/icons";
 import { useAccount } from "@/lib/account";
@@ -19,7 +20,7 @@ export default function Home() {
   return (
     <>
       <div><p className="mut">{t ? `${t.getMonth() + 1}월 ${t.getDate()}일 ${DAY[t.getDay()]}요일` : "\u00a0"}</p><h1>{a.me ? `${a.me.name}님, 오늘 먼저 할 일` : "오늘 먼저 할 일"}</h1></div>
-      <Ask />
+      <Ask /><SampleNote />
       {a.step === "in" && load === "error" && <section className="ask warn" role="status"><p><b>주문을 불러오지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p><button className="btn" onClick={() => void loadOrders()}>다시 불러오기</button></section>}
       {soon > 0 && <p className="alert">48시간 안에 마감하거나 이미 지난 주문이 <b>{soon}건</b> 있어요.</p>}
       <div className="two">

@@ -40,7 +40,7 @@ export function TemplateList() {
         : s.load === "error" ? <section className="ask warn" role="status"><p><b>내 템플릿을 불러오지 못했어요.</b> 인터넷 연결을 확인해 주세요.</p><button className="btn" onClick={() => void loadTemplates()}>다시 불러오기</button></section>
         : s.load === "load" ? <p className="empty" role="status">내 템플릿을 불러오고 있어요.</p>
         : !s.list.length ? <section className="card empty g"><p><b>아직 저장한 템플릿이 없어요.</b><br />스크립트에서 옵션을 정하고 &lsquo;내 템플릿으로 저장&rsquo;을 누르세요.</p><Link className="btn p" href="/templates">스크립트 보기</Link></section>
-        : <ul className="cards">{s.list.map((t) => <li key={t.id}><Link className="ord" href={`/templates/mine/${t.id}`} onClick={keep} aria-current={path === `/templates/mine/${t.id}` ? "page" : undefined}><span><b>{t.name}</b><span className="chip-s violet">v{t.version}</span></span><span className="mut">{scriptOf(t.script)?.title ?? t.script}</span></Link></li>)}</ul>}
+        : <ul className="cards">{s.list.map((t) => <li key={t.id}><Link className="ord" href={`/templates/mine/${t.id}`} onClick={keep} aria-current={path === `/templates/mine/${t.id}` ? "page" : undefined}><span><b>{t.name}</b><span className="chip-s violet">v{t.version}</span></span><span className="mut">{t.sample && "예시 · "}{scriptOf(t.script)?.title ?? t.script}</span></Link></li>)}</ul>}
     </div>
   );
 }

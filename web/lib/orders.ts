@@ -2,6 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { sb, useAccount } from "./account";
 import { ymd } from "./order";
+import { makeSample } from "./sample";
 import type { Draft, Filter, Order } from "./order";
 
 /** load 불러오는 중 / ok / error 연결 안 됨 */
@@ -10,7 +11,7 @@ const FIRST: Box = { list: [], load: "load", owner: "", q: "", filter: "전체" 
 let now = FIRST;
 const listeners = new Set<() => void>();
 const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
-const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,test,revisions,delivered_at,fee,cost,refund,minutes,rate,settled_on,created_at";
+const COLS = "id,title,market,currency,amount,due,step,state,checks,request,memo,script,args,template,test,revisions,delivered_at,fee,cost,refund,minutes,rate,settled_on,sample,created_at";
 const read = (r: Order): Order => ({ ...r, amount: Number(r.amount), cost: Number(r.cost), refund: Number(r.refund), fee: r.fee === null ? null : Number(r.fee), rate: r.rate === null ? null : Number(r.rate) });
 
 let seq = 0;
@@ -80,5 +81,17 @@ export async function dropOrder(id: string): Promise<string> {
     if (error) return why(error);
     put({ list: now.list.filter((o) => o.id !== id) }); return "";
   } catch { return NET; }
+}
+/** 예시를 넣는다. 중간에 끊기면 넣던 것을 지워 반쯤 들어간 상태로 두지 않는다. */
+export async function putSample(today: string, usd: number): Promise<string> {
+  try {
+    const c = await sb(), s = makeSample(today, usd), t = await c.from("hand_templates").insert(s.templates), o = t.error ? t : await c.from("hand_orders").insert(s.orders);
+    if (o.error) { await wipeSample(); return why(o.error); }
+    await loadOrders(); return "";
+  } catch { return NET; }
+}
+const wipeSample = async () => { const c = await sb(), owner = now.owner; for (const t of ["hand_orders", "hand_templates"]) { const { error } = await c.from(t).delete().eq("owner", owner).eq("sample", true); if (error) return error; } return null; };
+export async function dropSample(): Promise<string> {
+  try { const e = await wipeSample(); await loadOrders(); return e ? why(e) : ""; } catch { return NET; }
 }
 export const clearOrders = () => { seq++; put({ list: [] }); };

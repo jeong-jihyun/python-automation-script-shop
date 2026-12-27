@@ -4,13 +4,13 @@ import { sb, useAccount } from "./account";
 import { NET, why } from "./orders";
 import type { Kind } from "./args";
 
-export type Template = { id: string; name: string; script: string; args: string; note: string; version: number; created_at: string };
+export type Template = { id: string; name: string; script: string; args: string; note: string; version: number; sample?: boolean; created_at: string };
 type Box = { list: Template[]; load: "load" | "ok" | "error"; owner: string; q: string; kind: Kind; shown: number };
 const FIRST: Box = { list: [], load: "load", owner: "", q: "", kind: "전체", shown: 30 };
 let now = FIRST;
 const listeners = new Set<() => void>();
 const put = (x: Partial<Box>) => { now = { ...now, ...x }; listeners.forEach((l) => l()); };
-const COLS = "id,name,script,args,note,version,created_at", FULL = "내 템플릿은 200개까지 저장할 수 있어요. 안 쓰는 것을 지워 주세요.";
+const COLS = "id,name,script,args,note,version,sample,created_at", FULL = "내 템플릿은 200개까지 저장할 수 있어요. 안 쓰는 것을 지워 주세요.";
 const say = (e: { code?: string; message?: string }) => (/HAND_QUOTA/.test(e.message ?? "") ? FULL : why(e));
 
 let seq = 0, at = 0;

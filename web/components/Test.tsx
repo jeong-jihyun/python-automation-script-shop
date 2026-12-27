@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MINE, planTest, skipped, unique } from "@/lib/args";
+import { MINE, planTest, skipped, split, unique } from "@/lib/args";
 import { baseFiles, getBody, scriptOf } from "@/lib/library";
 import type { Body } from "@/lib/library";
 import { testLine } from "@/lib/kit";
@@ -29,6 +29,8 @@ export function Test({ o, edit }: { o: Order; edit: (x: Partial<Order>) => Promi
   const save = async (x: Partial<Order>) => { setBusy(true); await edit(x); if (on.current) setBusy(false); };
   const record = (failed: number, runs: number, how: "app" | "pc" = "app") => ({ at: new Date().toISOString(), how, total: how === "app" && plan.need ? files.length : 0, runs, failed, kept: how === "app" ? plan.kept : [] });
   const pick = (l: FileList | null) => { const f = [...(l ?? [])]; if (!f.length) return; if (tooBig(f)) { setErr(BIG); return; } setErr(""); setRows(null); setEnded(false); setFix({}); setFiles(f); picked.set(o.id, f); };
+  // 예시 주문: 고객 파일이 없어도 눌러 볼 수 있게 스크립트의 샘플을 고객 파일처럼 넣는다
+  const fake = () => { if (!body || body === "error") return; const w = split(o.args) ?? [], l = body.files.filter(([k]) => w.some((x) => k === x || k.startsWith(`${x}/`))).map(([k, v]) => new File([Uint8Array.from(atob(v), (c) => c.charCodeAt(0))], k.split("/").pop()!)); const d = new DataTransfer(); l.forEach((f) => d.items.add(f)); pick(d.files); };
   const back = now && <button className="btn" disabled={busy || !!going} onClick={() => void save({ step: 1 })}>작업으로 되돌리기</button>;
   const old = o.test && !rows && <p className={o.test.failed ? "error" : "done"}>{new Date(o.test.at).getMonth() + 1}월 {new Date(o.test.at).getDate()}일 테스트: {testLine(o.test)}</p>;
   if (s.pc) return <>{old}<section className="card g"><h2>내 PC에서 확인하는 스크립트예요</h2><p>{s.pc}. 브라우저에서는 시험할 수 없으니 내 PC에서 고객 샘플로 실행해 주세요.</p>{now && <label className="ck"><input type="checkbox" checked={seen} onChange={(e) => setSeen(e.target.checked)} /><span>고객 샘플로 실행했고 결과가 맞아요</span></label>}</section>{now && <button className="btn p" disabled={!seen || busy} onClick={() => void save({ test: record(0, 1, "pc"), step: 3 })}>납품 준비로</button>}{back}</>;
@@ -66,7 +68,7 @@ export function Test({ o, edit }: { o: Order; edit: (x: Partial<Order>) => Promi
       {old}
       <section className="card g"><div className="row"><h2>{plan.need ? `고객 샘플 ${files.length}개` : "넣을 파일이 없는 작업이에요"}</h2><span className="mut">{s.title}</span></div>
         <p className="mut"><code>{o.args || "(옵션 없음)"}</code></p>
-        {now && <>{plan.need && <><button className="btn" disabled={!!going} onClick={() => up.current?.click()}>{files.length ? "샘플 다시 고르기" : "고객 샘플 고르기"}</button><input ref={up} type="file" multiple hidden aria-label="고객 샘플" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} /></>}
+        {now && <>{plan.need && <><button className="btn" disabled={!!going} onClick={() => up.current?.click()}>{files.length ? "샘플 다시 고르기" : "고객 샘플 고르기"}</button>{o.sample && !files.length && <button className="btn" onClick={fake}>예시 파일 넣기</button>}<input ref={up} type="file" multiple hidden aria-label="고객 샘플" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} /></>}
           <p className="mut">파일은 이 기기 안에서만 열립니다. 하나라도 오류가 나면 납품으로 넘어갈 수 없어요.</p>
           {files.length > 0 && plan.pairs.length > 0 && <div className="g tight"><h3>어느 파일을 어디에 쓸까요</h3>{plan.pairs.map(([w, n]) => <label key={w} className="f">{w.replace(/^sample\w*\//, "")} 자리<select value={n} disabled={!!going} onChange={(e) => { setFix({ ...fix, [w]: e.target.value }); setRows(null); setEnded(false); }}>{!n && <option value="">자동손 샘플 사용</option>}{names.map((x) => <option key={x}>{x}</option>)}</select></label>)}</div>}
           {files.length > 0 && !plan.runs.length && <p className="alert">이 스크립트에 맞는 종류의 파일이 없어요. {plan.kept.length > 0 && `필요한 종류: ${[...new Set(plan.kept.map((k) => `.${k.split(".").pop()}`))].join(", ")}`}</p>}

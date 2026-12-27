@@ -5,7 +5,7 @@ export type State = "open" | "hold" | "rejected" | "done";
 export type Draft = { title: string; market: Market; currency: "KRW" | "USD"; amount: number; due: string; request: string; memo: string; revisions: number };
 /** 샘플 테스트 기록. total 고객 샘플 수 / runs 실행 횟수 / failed 오류로 멈춘 횟수 / kept 우리 샘플을 설정 파일로 쓴 자리. 고객 파일 이름은 담지 않는다. */
 export type Test = { at: string; how: "app" | "pc"; total: number; runs: number; failed: number; kept: string[] };
-export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; script: string | null; args: string; template: string | null; test: Test | null; delivered_at: string | null; fee: number | null; cost: number; refund: number; minutes: number | null; rate: number | null; settled_on: string | null; created_at: string };
+export type Order = Draft & { id: string; step: number; state: State; checks: Check[]; script: string | null; args: string; template: string | null; test: Test | null; delivered_at: string | null; fee: number | null; cost: number; refund: number; minutes: number | null; rate: number | null; settled_on: string | null; sample: boolean; created_at: string };
 
 export const MARKET: Record<Market, string> = { kmong: "크몽", fiverr: "Fiverr" };
 export const STEPS = ["요구 확인", "작업", "테스트", "납품", "정산"];
